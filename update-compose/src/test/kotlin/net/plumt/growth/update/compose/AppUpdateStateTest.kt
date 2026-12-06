@@ -179,4 +179,32 @@ class AppUpdateStateTest {
         assertTrue(changed.toString().startsWith("UpdateTexts("))
         assertEquals("", UpdateTexts.Builder().build().confirm)
     }
+
+    @Test
+    fun `blockUntilChecked 이면 첫 확인이 끝나기 전에는 본문을 그리지 않는다`() {
+        val real = FakeAppUpdater()
+        val hanging = object : net.plumt.growth.update.AppUpdater by real {
+            override suspend fun refresh(): net.plumt.growth.update.UpdateCheckResult = kotlinx.coroutines.awaitCancellation()
+            override suspend fun check(): net.plumt.growth.update.UpdateCheckResult = kotlinx.coroutines.awaitCancellation()
+        }
+        rule.setContent {
+            state = rememberAppUpdateState(hanging, blockUntilChecked = true)
+            UpdateGate(state.model, onConfirm = state::confirm, onDismiss = state::dismiss) { Text("본문") }
+        }
+        rule.waitForIdle()
+        assertEquals(UpdateUiModel.Checking, state.model)
+        assertTrue(state.isChecking)
+        rule.onNodeWithText("본문").assertDoesNotExist()
+        state.confirm()
+    }
+
+    @Test
+    fun `강제가 아닌 Play 흐름의 실패도 playResult 로 드러난다`() {
+        updater.play.availability = PlayUpdateAvailability.Downloaded
+        show()
+        updater.play.nextCompleteResult = net.plumt.growth.update.PlayUpdateResult.Failed(net.plumt.growth.update.UpdateException("x"))
+        rule.onNodeWithTag(UpdateGateTags.DIALOG_CONFIRM).performClick()
+        rule.waitForIdle()
+        assertTrue(state.playResult is net.plumt.growth.update.PlayUpdateResult.Failed)
+    }
 }

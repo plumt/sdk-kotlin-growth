@@ -364,10 +364,12 @@ class UpdateApiTest {
         assertEquals(PlayUpdateResult.Canceled, fake.start(activity, PlayUpdateType.Immediate))
         fake.nextStartResult = null
         assertEquals(PlayUpdateResult.Launched, fake.start(stubLauncher(), PlayUpdateType.Immediate))
+        assertTrue("내려받은 것이 없으면 실패", fake.completeFlexibleUpdate() is PlayUpdateResult.Failed)
+        fake.availability = PlayUpdateAvailability.Downloaded
         assertEquals(PlayUpdateResult.Accepted, fake.completeFlexibleUpdate())
         fake.nextCompleteResult = PlayUpdateResult.Failed(UpdateException("x"))
         assertTrue(fake.completeFlexibleUpdate() is PlayUpdateResult.Failed)
-        assertEquals(2, fake.completeCount)
+        assertEquals(3, fake.completeCount)
         assertEquals(fake.availability, fake.availability())
 
         val received = CompletableDeferred<PlayInstallState>()
@@ -412,5 +414,30 @@ class UpdateApiTest {
         val never = FakeAppUpdater(strategy = { null })
         never.play.availability = PlayUpdateAvailability.Available(2, 5, null, true, true)
         assertEquals(UpdateAction.None, never.check().action)
+    }
+
+    // ---- 출처가 낸 취소와 호출자의 취소 ----
+
+    @Test
+    fun `출처 안의 withTimeout 이 낸 취소는 CheckFailed 이고 호출자 취소는 전파된다`() = runTest {
+        val inner = forceChecker({ kotlinx.coroutines.withTimeout(50) { delay(10_000) }; VersionRequirement.NONE }, installed)
+        val result = inner.check() as ForceUpdateDecision.CheckFailed
+        assertEquals(CheckFailureReason.SourceTimeout, result.reason)
+
+        val cancelled = CompletableDeferred<Unit>()
+        val hanging = forceChecker({ cancelled.await(); VersionRequirement.NONE }, installed)
+        val job = launch { hanging.check() }
+        testScheduler.runCurrent()
+        job.cancel()
+        job.join()
+        assertTrue("호출자가 취소하면 결과가 아니라 취소다", job.isCancelled)
+    }
+
+    @Test
+    fun `가짜는 출처 시간 초과를 만들 수 있고 해석 못 하는 설치 버전은 실제처럼 던진다`() = runBlocking<Unit> {
+        val fake = FakeForceUpdateChecker(installed)
+        fake.sourceTimesOut = true
+        assertEquals(CheckFailureReason.SourceTimeout, (fake.check() as ForceUpdateDecision.CheckFailed).reason)
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { FakeForceUpdateChecker(InstalledVersion("nightly", 1)).check() } }
     }
 }

@@ -19,6 +19,7 @@
 - 문서 일치·공개 API 규칙 시험(`ApiRulesTest`·`DocsConsistencyTest`)과 R8 release 샘플 앱
 
 #### 바뀜
+- 출처·저장소·정책 안에서 난 `CancellationException`(자체 `withTimeout` 등)은 호출자 취소가 아니면 실패 결과로 분류한다
 - 공개 `enum` `ReviewDenyReason` 을 sealed 인터페이스와 객체로(`ReviewDenyReason.NoLaunchRecorded` 등). `when` 에는 `else` 없이 쓸 수 있다
 - 공개 `data class` 6개를 일반 클래스(`equals`·`hashCode`·`toString` 직접 구현)로: `DefaultReviewPolicy.Config`(→ `ReviewPolicyConfig` + 빌더), `ReviewState`(생성자 공개 유지), `ReviewDecision.Deny`·`ReviewLaunchResult.Failed`(생성자 공개), `ReviewOutcome.{NotEligible,Failed}`(생성자 비공개)
 - `ReviewPrompt.evaluate()`·`recordLaunch()` 등 기록 함수·`reset()` 이 저장소·버전 공급자 실패를 던지지 않고 결과 타입으로 돌려준다
@@ -37,6 +38,7 @@
 | `try { prompt.evaluate() }`·`try { prompt.recordLaunch() }` 로 저장소·버전 실패를 잡음 | `ReviewEvaluation.Failed`·`ReviewRecordResult.Failed` | `when (prompt.evaluate()) { ReviewEvaluation.Allow -> ...; is ReviewEvaluation.Deny -> ...; is ReviewEvaluation.Failed -> ... }` |
 | `prompt.evaluate()` 가 `ReviewDecision` 을 반환 | `ReviewEvaluation` 을 반환(`ReviewDecision` 은 정책 인터페이스 `ReviewPolicy.evaluate` 의 반환으로 남는다) | `ReviewDecision.Allow`→`ReviewEvaluation.Allow`, `Deny(reason)`→`ReviewEvaluation.Deny(reason)` |
 | 0.0.1 에 맞춰 컴파일된 `ReviewStore`·`ReviewLauncher`·`ReviewPolicy` 구현체(다른 라이브러리) | `-Xjvm-default=all` 로 `ReviewPrompt$DefaultImpls` 같은 보조 클래스가 없다 | 0.1.0 으로 다시 컴파일한다(소스는 그대로) |
+| `ReviewOutcome.NotEligible(reason)`·`ReviewOutcome.Failed(cause)` 를 앱이 직접 생성 | 생성자 비공개 | 앱은 받기만 한다(`ReviewEvaluation`·`ReviewRecordResult` 도 같다). 시험은 `FakeReviewPrompt`(`launcher.nextResult`·`storeFailure`·`appVersionFailure`)로 결과를 만든다 |
 | 저장된 카운터 | 깨지지 않음 | 저장 형식 번호가 없으면 0.0.1 형식으로 읽는다 |
 
 ### [0.0.1] - 2026-11-11
@@ -93,6 +95,7 @@
 | `PlayStoreLink.open(context)` 가 `UpdateException` 을 던짐(`try` 로 감쌈) | `StoreOpenResult` 를 돌려줌 | `when (PlayStoreLink.open(context)) { OpenedStoreApp, OpenedWeb -> ...; is NoHandler -> ... }` |
 | 출처 조회에 시간 제한 없음 | 기본 10초 뒤 `CheckFailed(SourceTimeout)` | 느린 출처는 `sourceTimeoutMillis` 를 늘린다 |
 | `ForceUpdateDecision.Required(installed, minimumVersionName, minimumVersionCode)` | 끝에 `recommendedVersionName`·`recommendedVersionCode`(기본 `null`)가 더해진 생성자 | 읽기만 하는 코드는 그대로다 |
+| `AppUpdater.DEFAULT_PLAY_TIMEOUT_MILLIS` | `AppUpdaterConfig.DEFAULT_PLAY_TIMEOUT_MILLIS` | 상수 위치만 옮겼다 |
 | 0.0.1 에 맞춰 컴파일된 `PlayUpdateClient` 구현체(다른 라이브러리) | `-Xjvm-default=all` 로 `PlayUpdateClient$DefaultImpls` 가 없다 | 0.1.0 으로 다시 컴파일한다(안 하면 런타임 `NoClassDefFoundError`) |
 
 ### [0.0.1] - 2026-11-11
@@ -127,8 +130,8 @@
 ### [0.1.0] - 2026-12-06
 
 #### 추가
-- `rememberAppUpdateState(appUpdater)` 와 상태 `AppUpdateState`(`model`·`result`·`isChecking`·`storeOpenResult`, `check`·`confirm`·`dismiss`) — `RESUMED` 마다 `refresh`, Play 흐름은 Activity Result 런처로 시작, 강제 상황에서 Play 가 실패하면 스토어 열기 결과를 남긴다
-- `UpdateTexts.Builder`·`toBuilder`
+- `rememberAppUpdateState(appUpdater, blockUntilChecked)` 와 상태 `AppUpdateState`(`model`·`result`·`isChecking`·`storeOpenResult`·`playResult`, `check`·`confirm`·`dismiss`) — `RESUMED` 마다 `refresh`, Play 흐름은 Activity Result 런처로 시작, 강제 상황에서 Play 가 실패하면 스토어 열기 결과를 남긴다
+- `UpdateTexts.Builder`·`toBuilder`, 첫 확인 동안 본문을 막는 `UpdateUiModel.Checking`
 - 문서 일치·공개 API 규칙 시험과 R8 release 샘플 앱
 
 #### 바뀜
@@ -141,7 +144,7 @@
 |---|---|---|
 | `UpdateTexts(optionalTitle, ..., retry)` 12개 인자 생성자와 `copy` | `UpdateTexts.default()`(`@Composable`)·`UpdateTexts.Builder()` | `UpdateTexts.default().toBuilder().requiredTitle("...").build()`. 처음부터 만들려면 `UpdateTexts.Builder().optionalTitle(...)...build()` |
 | `copy`·구조 분해 (`UpdateUiModel.Optional`·`Blocking`·`CheckFailed`) | 없음 | 프로퍼티(`action`·`required`·`failure`)로 읽는다 |
-| `UpdateDialogSpec(...)`·`BlockingSpec(...)` 직접 생성, `copy`·구조 분해 | 생성자 비공개 | 슬롯 람다가 받는 값을 프로퍼티로 읽는다 |
+| `UpdateDialogSpec(...)`·`BlockingSpec(...)` 직접 생성, `copy`·구조 분해, 값 비교(`equals`) | 생성자 비공개, 값 비교 없음(동일성) | 슬롯 람다가 받는 값을 프로퍼티로 읽는다 |
 | `UpdateGate(dialog = { DefaultUpdateDialog(it) })` 처럼 기본 슬롯을 명시 | 슬롯 타입이 `((Spec) -> Unit)?` | 기본을 쓰려면 인자를 생략하거나 `null` |
 | `PlayUpdateType.FLEXIBLE`·`CheckFailureReason.SOURCE_UNAVAILABLE` 등 `update` 의 enum | sealed 인터페이스 | `update` 0.1.0 의 옮기는 법 표를 따른다 |
 

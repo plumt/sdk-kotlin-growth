@@ -6,6 +6,7 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -243,5 +244,41 @@ class ReviewApiTest {
         // 더 큰 번호의 파일도 아는 항목만 읽는다
         context.getSharedPreferences("legacy-file", 0).edit().putInt("format_version", 9).putString("future_key", "x").commit()
         assertEquals(loaded, store.load())
+    }
+
+    @Test
+    fun `저장소가 낸 취소는 Failed 이고 호출자 취소는 전파된다`() = runBlocking<Unit> {
+        val cancellingStore = object : ReviewStore {
+            override suspend fun load(): ReviewState = throw kotlinx.coroutines.CancellationException("저장소 내부 취소")
+            override suspend fun save(state: ReviewState) = Unit
+        }
+        val prompt = promptOf(context, ReviewPolicy.default(), cancellingStore, FakeReviewLauncher(), ReviewClock { 1L })
+        assertTrue(prompt.recordLaunch() is ReviewRecordResult.Failed)
+        assertTrue(prompt.evaluate() is ReviewEvaluation.Failed)
+
+        val gate = CompletableDeferred<Unit>()
+        val waitingStore = object : ReviewStore {
+            override suspend fun load(): ReviewState { gate.await(); return ReviewState() }
+            override suspend fun save(state: ReviewState) = Unit
+        }
+        val waiting = promptOf(context, ReviewPolicy.default(), waitingStore, FakeReviewLauncher(), ReviewClock { 1L })
+        val job = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { waiting.recordLaunch() }
+        job.cancel()
+        job.join()
+        assertTrue(job.isCancelled)
+    }
+
+    @Test
+    fun `가짜는 저장소·버전 실패를 만들 수 있다`() = runBlocking<Unit> {
+        val fake = FakeReviewPrompt()
+        fake.storeFailure = java.io.IOException("디스크")
+        assertTrue(fake.recordLaunch() is ReviewRecordResult.Failed)
+        assertTrue(fake.evaluate() is ReviewEvaluation.Failed)
+        fake.storeFailure = null
+        fake.appVersionFailure = IllegalStateException("버전 없음")
+        assertTrue(fake.evaluate() is ReviewEvaluation.Failed)
+        assertTrue(fake.maybeRequest(activity) is ReviewOutcome.Failed)
+        fake.appVersionFailure = null
+        assertEquals(ReviewRecordResult.Recorded, fake.recordLaunch())
     }
 }

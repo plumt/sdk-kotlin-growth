@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.plumt.growth.review.ReviewClock
@@ -100,11 +102,12 @@ internal class DefaultReviewPrompt(
             }
         }.foldPrompt({ ReviewOutcome.Requested }, { ReviewOutcome.Failed(it) })
 
-    // 취소는 그대로 전파하고 그 밖의 실패는 원인을 보존한 SDK 예외로 접는다
-    private inline fun <T> guard(message: String, block: () -> T): Result<T> = try {
+    // 호출자가 취소한 것만 전파하고(저장소·정책 안의 withTimeout 등이 낸 취소는 실패로 본다) 그 밖의 실패는 원인을 보존한 SDK 예외로 접는다
+    private suspend inline fun <T> guard(message: String, block: () -> T): Result<T> = try {
         Result.success(block())
     } catch (e: CancellationException) {
-        throw e
+        currentCoroutineContext().ensureActive()
+        Result.failure(ReviewPromptException(message, e))
     } catch (e: Exception) {
         Result.failure(e as? ReviewPromptException ?: ReviewPromptException(message, e))
     }

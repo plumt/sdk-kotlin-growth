@@ -64,6 +64,7 @@ public class BlockingSpec internal constructor(
  * - [UpdateUiModel.Blocking]·[UpdateUiModel.CheckFailed] 이면 [content] 를 **그리지 않고** [blocking] 슬롯만 그린다.
  *   강제 업데이트 중 Play 즉시 업데이트 화면을 띄울 때도 그 아래는 차단 화면이라, Play 화면을 뒤로 가기로 닫아도 본문이 드러나지 않는다
  * - [UpdateUiModel.Optional]·[UpdateUiModel.ReadyToInstall] 이면 [content] 위에 [dialog] 슬롯을 띄운다
+ * - [UpdateUiModel.Checking] 이면 아무것도 그리지 않는다(첫 확인 동안 본문을 열지 않기로 한 앱)
  * - [UpdateUiModel.Hidden] 이면 [content] 만 그린다
  *
  * 두 슬롯은 `null` 이면 Material 3 기본 구현이고, 앱의 디자인 시스템으로 통째로 교체할 수 있다.
@@ -91,6 +92,7 @@ public fun UpdateGate(
         is UpdateUiModel.CheckFailed -> BlockingSlot(blocking, modifier,
             BlockingSpec(texts.checkFailedTitle, texts.checkFailedMessage, texts.retry, onConfirm),
         )
+        UpdateUiModel.Checking -> Unit
         else -> {
             content()
             when (model) {

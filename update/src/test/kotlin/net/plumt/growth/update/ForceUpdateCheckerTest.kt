@@ -1,6 +1,7 @@
 package net.plumt.growth.update
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -92,9 +93,14 @@ class ForceUpdateCheckerTest {
     }
 
     @Test
-    fun `취소는 삼키지 않고 전파한다`() {
-        assertThrows(CancellationException::class.java) {
-            runBlocking { checker { throw CancellationException("취소") }.check() }
-        }
+    fun `호출자 취소가 아닌 취소는 CheckFailed 이고 호출자 취소는 전파한다`() = runBlocking<Unit> {
+        val failed = checker { throw CancellationException("출처 안의 취소") }.check() as ForceUpdateDecision.CheckFailed
+        assertEquals(CheckFailureReason.SourceUnavailable, failed.reason)
+        val job = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val waiting = checker { job.await(); VersionRequirement.NONE }
+        val run = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { waiting.check() }
+        run.cancel()
+        run.join()
+        assertTrue(run.isCancelled)
     }
 }

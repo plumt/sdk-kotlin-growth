@@ -36,12 +36,29 @@ public class FakeReviewPrompt @JvmOverloads constructor(
     @Volatile
     public var nowMillis: Long = START_MILLIS
 
+    /** `null` 이 아니면 저장소 읽기·쓰기가 이 예외로 실패한다 — `ReviewRecordResult.Failed`·`ReviewEvaluation.Failed`·`ReviewOutcome.Failed` 시험용. */
+    @Volatile
+    public var storeFailure: Throwable? = null
+
+    /** `null` 이 아니면 앱 버전 공급자가 이 예외를 던진다. */
+    @Volatile
+    public var appVersionFailure: Throwable? = null
+
+    private val failingStore = object : ReviewStore {
+        override suspend fun load(): ReviewState = storeFailure?.let { throw it } ?: store.load()
+
+        override suspend fun save(state: ReviewState) {
+            storeFailure?.let { throw it }
+            store.save(state)
+        }
+    }
+
     private val delegate = DefaultReviewPrompt(
         policy = policy,
-        store = store,
+        store = failingStore,
         launcher = launcher,
         clock = { nowMillis },
-        appVersionProvider = { this.appVersion },
+        appVersionProvider = { appVersionFailure?.let { throw it } ?: this.appVersion },
     )
 
     /** 가짜 시계를 [deltaMillis] 만큼 흘린다. */
@@ -63,7 +80,6 @@ public class FakeReviewPrompt @JvmOverloads constructor(
 
     override suspend fun maybeRequest(activity: Activity): ReviewOutcome = delegate.maybeRequest(activity)
 
-    private companion object {
-        const val START_MILLIS: Long = 1_767_225_600_000L
-    }
 }
+
+private const val START_MILLIS: Long = 1_767_225_600_000L

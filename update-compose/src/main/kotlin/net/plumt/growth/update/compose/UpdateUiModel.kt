@@ -11,6 +11,12 @@ import net.plumt.growth.update.UpdateCheckResult
  */
 public sealed interface UpdateUiModel {
 
+    /**
+     * 첫 확인이 끝나기 전이고 본문을 열면 안 된다고 정한 상태([AppUpdateState] 의 `blockUntilChecked`). [UpdateGate] 는 본문도 안내도 그리지 않는다.
+     * [from] 은 이 값을 내지 않는다.
+     */
+    public data object Checking : UpdateUiModel
+
     /** 보여줄 것이 없다. */
     public data object Hidden : UpdateUiModel
 

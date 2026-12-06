@@ -2,7 +2,7 @@
 
 모듈마다 예외 규칙은 하나다. 인자가 틀리면 `IllegalArgumentException`(받은 값과 허용 범위가 메시지에 있다 — 프로그래머 오류라 던진다), 인자는 맞는데 외부 엔진(Play, 저장소, 원격 출처)이 실패하면
 **던지지 않고** 결과 값에 모듈 고유 예외 `ReviewPromptException`/`UpdateException`(원인은 `cause`)을 담아 돌려준다. 조용히 기본값으로 바꾸지 않는다.
-코루틴 취소(`CancellationException`)는 어디서도 삼키지 않고 그대로 전파한다. 콜백 형태는 같은 결과 값을 메인 스레드에서 한 번 준다(취소하면 부르지 않는다).
+호출자가 코루틴을 취소한 것(`CancellationException`)은 어디서도 삼키지 않고 그대로 전파한다. 출처·저장소·정책 구현 안에서 난 취소(자체 `withTimeout` 등)는 호출자 취소가 아니면 실패 결과(`SourceTimeout`·`ReviewRecordResult.Failed` 등)로 분류한다. 출처는 취소에 협조해야 시간 제한이 걸린다(블로킹 호출은 `runInterruptible`). 콜백 형태는 같은 결과 값을 메인 스레드에서 한 번 준다(취소하면 부르지 않는다).
 메시지 문구는 바뀔 수 있으니 분기는 타입으로 한다. 결과 타입은 모두 `sealed` 라 `when` 에 `else` 없이 쓸 수 있다.
 
 ## review
@@ -81,7 +81,7 @@
 | 종류 | 언제 | 호출부가 할 일 |
 |---|---|---|
 | `SourceUnavailable` | 출처가 `IllegalArgumentException` 외의 예외를 던짐(네트워크·서버) | 일시적이다. 기본 정책은 통과(fail-open) |
-| `SourceTimeout` | 출처가 `sourceTimeoutMillis`(기본 10초) 안에 답하지 않음 | 일시적일 가능성이 크다. 기본 정책은 통과. 느린 출처면 시간 제한을 늘린다 |
+| `SourceTimeout` | 출처가 `sourceTimeoutMillis`(기본 10초) 안에 답하지 않음, 또는 출처 안의 `withTimeout` 이 끝남 | 일시적일 가능성이 크다. 기본 정책은 통과. 느린 출처면 시간 제한을 늘린다 |
 | `InvalidRequirement` | 출처가 `IllegalArgumentException` 을 던짐 — 대개 원격 값 형식 오류(`VersionRequirement` 생성 실패) | 설정 오류다. 오류 보고로 알리고 원격 값을 고친다. 막으려면 `CheckFailurePolicy.FAIL_CLOSED_ON_INVALID_VALUE` |
 | `InvalidInstalledVersion` | 생성 시 검사를 통과한 `VersionNameParser` 가 판정 때 실패(비결정적 규칙) | 규칙을 순수 함수로 고친다 |
 | `InstalledVersionUnreadable` | 설치된 패키지 정보를 못 읽거나 `versionName` 이 없음. 출처는 조회하지 않았다 | `installed` 를 직접 넘기거나 매니페스트를 고친다. `FAIL_CLOSED_ON_INVALID_VALUE` 는 이것도 막는다 |

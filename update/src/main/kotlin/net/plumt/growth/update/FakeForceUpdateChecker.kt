@@ -14,7 +14,7 @@ import net.plumt.growth.update.internal.DefaultForceUpdateChecker
  * checker.check() // ForceUpdateDecision.Required
  * ```
  *
- * @param installed 설치된 버전
+ * @param installed 설치된 버전. [check] 가 이 이름을 [versionNameParser] 로 해석하지 못하면 실제 `create` 처럼 [IllegalArgumentException] 이다
  * @param versionNameParser 설치 버전 이름 해석 규칙
  */
 public class FakeForceUpdateChecker @JvmOverloads constructor(
@@ -36,17 +36,24 @@ public class FakeForceUpdateChecker @JvmOverloads constructor(
     @Volatile
     public var sourceFailure: Throwable? = null
 
+    /** `true` 면 출처가 응답하지 않아 [CheckFailureReason.SourceTimeout] 이 된다(실제 시간 제한을 1밀리초로 줄여 흉내 낸다). */
+    @Volatile
+    public var sourceTimesOut: Boolean = false
+
     /** [check] 를 부른 횟수. */
     public val checkCount: Int get() = checks.get()
 
     override suspend fun check(): ForceUpdateDecision {
         checks.incrementAndGet()
+        // 실제 create 처럼 해석할 수 없는 설치 버전 이름은 프로그래머 오류로 던진다
+        versionNameParser.parse(installed.versionName)
+        val hang = sourceTimesOut
         val source = MinimumVersionSource {
+            if (hang) kotlinx.coroutines.awaitCancellation()
             sourceFailure?.let { throw it }
             requirement
         }
-        return DefaultForceUpdateChecker(
-            source, Result.success(installed), versionNameParser, ForceUpdateConfig.DEFAULT_SOURCE_TIMEOUT_MILLIS,
-        ).check()
+        val timeout = if (hang) 1L else ForceUpdateConfig.DEFAULT_SOURCE_TIMEOUT_MILLIS
+        return DefaultForceUpdateChecker(source, Result.success(installed), versionNameParser, timeout).check()
     }
 }

@@ -29,7 +29,7 @@ public class FakePlayUpdateClient : PlayUpdateClient {
     @Volatile
     public var nextStartResult: PlayUpdateResult? = null
 
-    /** [completeFlexibleUpdate] 가 돌려줄 결과. 기본 [PlayUpdateResult.Accepted]. */
+    /** [availability] 가 [PlayUpdateAvailability.Downloaded] 일 때 [completeFlexibleUpdate] 가 돌려줄 결과. 기본 [PlayUpdateResult.Accepted]. */
     @Volatile
     public var nextCompleteResult: PlayUpdateResult = PlayUpdateResult.Accepted
 
@@ -56,6 +56,10 @@ public class FakePlayUpdateClient : PlayUpdateClient {
 
     override suspend fun completeFlexibleUpdate(): PlayUpdateResult {
         completes.incrementAndGet()
+        // 실제 구현처럼 내려받은 업데이트가 없으면 설치 요청이 실패한다
+        if (availability != PlayUpdateAvailability.Downloaded) {
+            return PlayUpdateResult.Failed(UpdateException("내려받은 업데이트가 없어 설치하지 못했습니다."))
+        }
         return nextCompleteResult
     }
 

@@ -7,7 +7,6 @@ public final class net/plumt/growth/review/FakeReviewLauncher : net/plumt/growth
 }
 
 public final class net/plumt/growth/review/FakeReviewPrompt : net/plumt/growth/review/ReviewPrompt {
-	public static final field START_MILLIS J
 	public fun <init> ()V
 	public fun <init> (Lnet/plumt/growth/review/ReviewPolicy;)V
 	public fun <init> (Lnet/plumt/growth/review/ReviewPolicy;Ljava/lang/String;)V
@@ -15,9 +14,11 @@ public final class net/plumt/growth/review/FakeReviewPrompt : net/plumt/growth/r
 	public final fun advanceMillis (J)V
 	public fun evaluate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getAppVersionFailure ()Ljava/lang/Throwable;
 	public final fun getLauncher ()Lnet/plumt/growth/review/FakeReviewLauncher;
 	public final fun getNowMillis ()J
 	public final fun getStore ()Lnet/plumt/growth/review/ReviewStore;
+	public final fun getStoreFailure ()Ljava/lang/Throwable;
 	public fun maybeRequest (Landroid/app/Activity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun recordDeclined (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun recordLaunch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -25,7 +26,9 @@ public final class net/plumt/growth/review/FakeReviewPrompt : net/plumt/growth/r
 	public fun recordSignificantEvent (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun reset (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setAppVersion (Ljava/lang/String;)V
+	public final fun setAppVersionFailure (Ljava/lang/Throwable;)V
 	public final fun setNowMillis (J)V
+	public final fun setStoreFailure (Ljava/lang/Throwable;)V
 }
 
 public abstract interface class net/plumt/growth/review/ReviewCallHandle {

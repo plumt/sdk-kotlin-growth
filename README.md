@@ -180,7 +180,7 @@ suspend fun render(result: UpdateCheckResult) {
 //       BlockUntilCheckSucceeds → updater.check()
 
 // 콜백 형태 — 결과는 메인 스레드에서 한 번, 핸들로 취소
-updater.check { result -> render(result) }
+updater.check { result -> lifecycleScope.launch { render(result) } }
 ```
 
 `AppUpdater.check` 가 쓰는 결정표(위에서부터 먼저 맞는 줄 — 구현은 내부이고 결과는 `UpdateCheckResult.action` 으로만 나온다):
@@ -248,7 +248,10 @@ dependencies { implementation("net.plumt.growth:update-compose:0.1.0") }   // up
 ```
 
 가장 짧은 방법 — 상태 어댑터 `rememberAppUpdateState` 가 화면이 `RESUMED` 가 될 때마다 `refresh()` 를 부르고(처음에는 `check()`), Play 흐름을 Activity Result
-런처로 띄운다(회전·프로세스 종료 뒤에도 결과가 이어진다). 강제 상황에서 Play 흐름이 실패하면 스토어 링크로 대체하고 그 결과를 `state.storeOpenResult` 에 남긴다.
+런처로 띄운다(런처 결과는 회전 뒤에도 새 Activity 로 이어진다). 강제 상황에서 Play 흐름이 실패하면 스토어 링크로 대체하고 그 결과를 `state.storeOpenResult` 에, 모든 Play 흐름의 마지막 결과를 `state.playResult` 에 남긴다.
+
+**회전·프로세스 종료 뒤의 첫 확인 동안**: 상태는 저장하지 않으므로 새 상태는 확인이 끝날 때까지 결과가 없다. 기본(`blockUntilChecked = false`)은 그동안 본문을 연다.
+강제 업데이트를 놓치면 안 되는 앱(`CheckFailurePolicy.FAIL_CLOSED` 등)은 `rememberAppUpdateState(updater, blockUntilChecked = true)` 로 두어 `UpdateUiModel.Checking`(본문도 안내도 그리지 않음)을 쓴다.
 
 ```kotlin
 val state = rememberAppUpdateState(updater)
@@ -284,6 +287,7 @@ UpdateGate(
 | `CheckFailed(failure)` | 실패 정책이 막음 | 그리지 않는다. 버튼은 다시 확인 |
 | `ReadyToInstall` | 강제 아님 + 내려받음 | 위에 다이얼로그 |
 | `Optional(action)` | 강제 아님 + 유연 업데이트 권함 | 위에 다이얼로그 |
+| `Checking` | 첫 확인 전 + `blockUntilChecked = true` (`from` 은 내지 않는다) | 그리지 않는다 |
 | `Hidden` | 그 밖(강제 아닌 즉시 업데이트 포함) | 그대로 |
 
 - 차단 화면에는 닫는 동작이 없다(업데이트·다시 확인 외의 탈출구를 만들지 않는다). Play 즉시 업데이트 화면을 뒤로 가기로 닫아도 그 아래는 차단 화면이다
@@ -307,9 +311,10 @@ UpdateGate(
 - 즉시 업데이트가 끝나면 앱이 재시작되므로 `PlayUpdateResult.Accepted` 를 못 받을 수 있다. Activity 가 재생성되면 `suspend` 형태 `start(activity, …)` 는 결과를 잃는다 — 런처 형태를 쓴다
 - 콜백 형태는 `Dispatchers.Main` 에서 돈다. 메인 루퍼가 없는 환경(순수 JVM 단위 테스트)에서는 `Fake*` 의 `suspend` 형태를 쓴다
 - 출처 시간 제한 기본값은 10초, Play 조회는 5초다. 더 오래 걸리는 출처는 `sourceTimeoutMillis` 를 늘린다
-- `rememberAppUpdateState` 의 결과는 저장하지 않는다 — 프로세스가 종료되면 다시 시작할 때 확인을 새로 한다
+- `rememberAppUpdateState` 의 결과는 저장하지 않는다 — 회전·프로세스 종료 뒤에는 확인을 새로 하고, 그동안 본문을 막으려면 `blockUntilChecked = true`
+- **출처는 취소에 협조해야 한다.** `sourceTimeoutMillis` 는 코루틴 취소로 걸리므로 블로킹 호출(`call.execute()` 등)을 그냥 부르면 시간 제한이 걸리지 않는다 — `runInterruptible { ... }` 나 취소 가능한 비동기 API(`suspendCancellableCoroutine`)를 쓴다. 출처 안에서 낸 취소(`withTimeout` 등)는 호출자 취소가 아니면 `CheckFailed` 로 분류된다
 - 강제 업데이트는 편의 장치이지 보안 경계가 아니다(아래 위협 모델)
-- 리플렉션·비공개 API·숨은 설정 이름을 쓰지 않는다. Play 라이브러리의 keep 규칙은 해당 아티팩트가 싣는다
+- 리플렉션·비공개 API·숨은 설정 이름을 쓰지 않는다. Play 라이브러리 AAR 에는 별도 keep 규칙이 없고 필요하지도 않다
 
 ## 위협 모델
 

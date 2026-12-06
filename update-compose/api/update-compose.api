@@ -4,13 +4,14 @@ public final class net/plumt/growth/update/compose/AppUpdateState {
 	public final fun confirm ()V
 	public final fun dismiss ()V
 	public final fun getModel ()Lnet/plumt/growth/update/compose/UpdateUiModel;
+	public final fun getPlayResult ()Lnet/plumt/growth/update/PlayUpdateResult;
 	public final fun getResult ()Lnet/plumt/growth/update/UpdateCheckResult;
 	public final fun getStoreOpenResult ()Lnet/plumt/growth/update/StoreOpenResult;
 	public final fun isChecking ()Z
 }
 
 public final class net/plumt/growth/update/compose/AppUpdateStateKt {
-	public static final fun rememberAppUpdateState (Lnet/plumt/growth/update/AppUpdater;Landroidx/compose/runtime/Composer;I)Lnet/plumt/growth/update/compose/AppUpdateState;
+	public static final fun rememberAppUpdateState (Lnet/plumt/growth/update/AppUpdater;ZLandroidx/compose/runtime/Composer;II)Lnet/plumt/growth/update/compose/AppUpdateState;
 }
 
 public final class net/plumt/growth/update/compose/BlockingSpec {
@@ -111,6 +112,14 @@ public final class net/plumt/growth/update/compose/UpdateUiModel$CheckFailed : n
 	public fun <init> (Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFailure ()Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/compose/UpdateUiModel$Checking : net/plumt/growth/update/compose/UpdateUiModel {
+	public static final field $stable I
+	public static final field INSTANCE Lnet/plumt/growth/update/compose/UpdateUiModel$Checking;
+	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

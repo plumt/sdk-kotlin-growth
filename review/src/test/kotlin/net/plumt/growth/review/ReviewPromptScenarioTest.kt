@@ -113,13 +113,13 @@ class ReviewPromptScenarioTest {
     }
 
     @Test
-    fun `저장소 읽기 중 취소는 Failed 로 접지 않는다`() {
+    fun `저장소 안에서 난 취소는 호출자 취소가 아니므로 Failed 로 접는다`() {
         val store = object : ReviewStore {
             override suspend fun load(): ReviewState = throw CancellationException("취소")
             override suspend fun save(state: ReviewState) = Unit
         }
         val p = promptOf(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
-        assertThrows(CancellationException::class.java) { runBlocking { p.maybeRequest(activity) } }
+        assertTrue(runBlocking { p.maybeRequest(activity) } is ReviewOutcome.Failed)
     }
 
     @Test

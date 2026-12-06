@@ -1,6 +1,9 @@
 package net.plumt.growth.update.internal
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import net.plumt.growth.update.CheckFailureReason
 import net.plumt.growth.update.ForceUpdateChecker
@@ -27,7 +30,9 @@ internal class DefaultForceUpdateChecker(
         val outcome: Result<VersionRequirement> = withTimeoutOrNull(sourceTimeoutMillis) { fetch() }
             ?: return failed("최소 버전 출처가 ${sourceTimeoutMillis}ms 안에 답하지 않았습니다.", null, CheckFailureReason.SourceTimeout)
         val requirement = outcome.getOrElse { e ->
-            return if (e is IllegalArgumentException) {
+            return if (e is TimeoutCancellationException) {
+                failed("최소 버전 출처 안의 시간 제한이 끝났습니다.", e, CheckFailureReason.SourceTimeout)
+            } else if (e is IllegalArgumentException) {
                 failed("최소 버전 출처의 값이 잘못됐습니다: ${e.message}", e, CheckFailureReason.InvalidRequirement)
             } else {
                 failed("최소 버전 출처를 읽지 못했습니다.", e, CheckFailureReason.SourceUnavailable)
@@ -43,7 +48,9 @@ internal class DefaultForceUpdateChecker(
     private suspend fun fetch(): Result<VersionRequirement> = try {
         Result.success(source.fetch())
     } catch (e: CancellationException) {
-        throw e
+        // 호출자가 취소한 것만 전파한다. 출처 안의 withTimeout·취소된 Task 가 낸 취소는 출처 실패로 분류한다
+        currentCoroutineContext().ensureActive()
+        Result.failure(e)
     } catch (e: Exception) {
         Result.failure(e)
     }

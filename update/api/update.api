@@ -127,9 +127,11 @@ public final class net/plumt/growth/update/FakeForceUpdateChecker : net/plumt/gr
 	public final fun getInstalled ()Lnet/plumt/growth/update/InstalledVersion;
 	public final fun getRequirement ()Lnet/plumt/growth/update/VersionRequirement;
 	public final fun getSourceFailure ()Ljava/lang/Throwable;
+	public final fun getSourceTimesOut ()Z
 	public final fun setInstalled (Lnet/plumt/growth/update/InstalledVersion;)V
 	public final fun setRequirement (Lnet/plumt/growth/update/VersionRequirement;)V
 	public final fun setSourceFailure (Ljava/lang/Throwable;)V
+	public final fun setSourceTimesOut (Z)V
 }
 
 public final class net/plumt/growth/update/FakePlayUpdateClient : net/plumt/growth/update/PlayUpdateClient {
