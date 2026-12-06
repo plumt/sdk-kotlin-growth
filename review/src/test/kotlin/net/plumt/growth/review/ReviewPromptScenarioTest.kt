@@ -1,5 +1,9 @@
 package net.plumt.growth.review
 
+import net.plumt.growth.review.internal.DefaultReviewPolicy
+import net.plumt.growth.review.internal.InMemoryReviewStore
+import net.plumt.growth.review.internal.installedVersionName
+import net.plumt.growth.review.internal.SharedPreferencesReviewStore
 import android.app.Activity
 import android.app.Application
 import android.content.pm.PackageInfo
@@ -38,17 +42,17 @@ class ReviewPromptScenarioTest {
     fun `프로세스 재시작 후에도 카운터가 이어져 한도를 지킨다`() = runBlocking<Unit> {
         val clock = Clock()
         val launcher = Launcher()
-        val config = DefaultReviewPolicy.Config(minDaysSinceFirstLaunch = 0, minLaunchCount = 2, minSignificantEvents = 0)
-        fun build() = ReviewPrompt.create(context, DefaultReviewPolicy(config), SharedPreferencesReviewStore(context, "scenario"), launcher, clock) { "1.0" }
+        val config = policyConfig(minDaysSinceFirstLaunch = 0, minLaunchCount = 2, minSignificantEvents = 0)
+        fun build() = promptOf(context, DefaultReviewPolicy(config), SharedPreferencesReviewStore(context, "scenario"), launcher, clock) { "1.0" }
 
         var p = build()
         p.recordLaunch()
-        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.NOT_ENOUGH_LAUNCHES), p.maybeRequest(activity))
+        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.NotEnoughLaunches), p.maybeRequest(activity))
         p = build() // 재시작
         p.recordLaunch()
         assertEquals(ReviewOutcome.Requested, p.maybeRequest(activity))
         p = build() // 재시작
-        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.RECENTLY_REQUESTED), p.maybeRequest(activity))
+        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.RecentlyRequested), p.maybeRequest(activity))
         assertEquals(1, launcher.count)
     }
 
@@ -57,21 +61,21 @@ class ReviewPromptScenarioTest {
         val clock = Clock()
         val launcher = Launcher()
         val store = InMemoryReviewStore()
-        val config = DefaultReviewPolicy.Config(
+        val config = policyConfig(
             minDaysSinceFirstLaunch = 2, minLaunchCount = 1, minSignificantEvents = 0,
             cooldownAfterRequest = 10.days, maxRequestsPerVersion = 99,
         )
         var version = "1"
-        val p = ReviewPrompt.create(context, DefaultReviewPolicy(config), store, launcher, clock) { version }
+        val p = promptOf(context, DefaultReviewPolicy(config), store, launcher, clock) { version }
         p.recordLaunch()
         clock.now += 2.days.inWholeMilliseconds - 1
-        assertEquals(ReviewDecision.Deny(ReviewDenyReason.TOO_SOON_AFTER_FIRST_LAUNCH), p.evaluate())
+        assertEquals(ReviewEvaluation.Deny(ReviewDenyReason.TooSoonAfterFirstLaunch), p.evaluate())
         clock.now += 1
         assertEquals(ReviewOutcome.Requested, p.maybeRequest(activity))
         clock.now += 10.days.inWholeMilliseconds - 1
-        assertEquals(ReviewDecision.Deny(ReviewDenyReason.RECENTLY_REQUESTED), p.evaluate())
+        assertEquals(ReviewEvaluation.Deny(ReviewDenyReason.RecentlyRequested), p.evaluate())
         clock.now += 1
-        assertEquals(ReviewDecision.Allow, p.evaluate())
+        assertEquals(ReviewEvaluation.Allow, p.evaluate())
         version = "2"
         assertEquals(1, store.load().requestsFor("1"))
     }
@@ -85,14 +89,16 @@ class ReviewPromptScenarioTest {
             override suspend fun load() = inner.load()
             override suspend fun save(state: ReviewState) { if (failSave) throw boom else inner.save(state) }
         }
-        val config = DefaultReviewPolicy.Config(minDaysSinceFirstLaunch = 0, minLaunchCount = 1, minSignificantEvents = 0)
-        val p = ReviewPrompt.create(context, DefaultReviewPolicy(config), store, Launcher(), Clock()) { "1" }
+        val config = policyConfig(minDaysSinceFirstLaunch = 0, minLaunchCount = 1, minSignificantEvents = 0)
+        val p = promptOf(context, DefaultReviewPolicy(config), store, Launcher(), Clock()) { "1" }
         p.recordLaunch()
         store.failSave = true
         val out = p.maybeRequest(activity) as ReviewOutcome.Failed
         assertEquals(boom, out.cause.cause)
-        // record* 는 저장소 예외를 그대로 던진다
-        assertThrows(IllegalStateException::class.java) { runBlocking { p.recordLaunch() } }
+        // record* 도 저장소 예외를 던지지 않고 Failed 로 알린다
+        val rec = p.recordLaunch() as ReviewRecordResult.Failed
+        assertEquals(boom, rec.cause.cause)
+        assertTrue(p.reset() is ReviewRecordResult.Failed)
     }
 
     @Test
@@ -102,7 +108,7 @@ class ReviewPromptScenarioTest {
             override suspend fun load(): ReviewState = throw own
             override suspend fun save(state: ReviewState) = Unit
         }
-        val p = ReviewPrompt.create(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
+        val p = promptOf(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
         assertEquals(own, (p.maybeRequest(activity) as ReviewOutcome.Failed).cause)
     }
 
@@ -112,14 +118,14 @@ class ReviewPromptScenarioTest {
             override suspend fun load(): ReviewState = throw CancellationException("취소")
             override suspend fun save(state: ReviewState) = Unit
         }
-        val p = ReviewPrompt.create(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
+        val p = promptOf(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
         assertThrows(CancellationException::class.java) { runBlocking { p.maybeRequest(activity) } }
     }
 
     @Test
     fun `여러 스레드에서 동시에 기록해도 유실이 없다`() = runBlocking<Unit> {
         val store = InMemoryReviewStore()
-        val p = ReviewPrompt.create(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
+        val p = promptOf(context, DefaultReviewPolicy(), store, Launcher(), Clock()) { "1" }
         List(200) { i ->
             async(Dispatchers.Default) { if (i % 2 == 0) p.recordLaunch() else p.recordSignificantEvent() }
         }.awaitAll()
@@ -130,8 +136,8 @@ class ReviewPromptScenarioTest {
     @Test
     fun `동시 요청은 한 번만 Play 를 부른다`() = runBlocking<Unit> {
         val launcher = Launcher()
-        val config = DefaultReviewPolicy.Config(minDaysSinceFirstLaunch = 0, minLaunchCount = 1, minSignificantEvents = 0)
-        val p = ReviewPrompt.create(context, DefaultReviewPolicy(config), InMemoryReviewStore(), launcher, Clock()) { "1" }
+        val config = policyConfig(minDaysSinceFirstLaunch = 0, minLaunchCount = 1, minSignificantEvents = 0)
+        val p = promptOf(context, DefaultReviewPolicy(config), InMemoryReviewStore(), launcher, Clock()) { "1" }
         p.recordLaunch()
         val outcomes = List(20) { async(Dispatchers.Default) { p.maybeRequest(activity) } }.awaitAll()
         assertEquals(1, outcomes.count { it == ReviewOutcome.Requested })
@@ -145,8 +151,11 @@ class ReviewPromptScenarioTest {
         info.versionName = "7.7.7"
         pm.installPackage(info)
         val store = InMemoryReviewStore()
-        val config = DefaultReviewPolicy.Config(minDaysSinceFirstLaunch = 0, minLaunchCount = 1, minSignificantEvents = 0)
-        val p = ReviewPrompt.create(context = context, policy = DefaultReviewPolicy(config), store = store, launcher = Launcher(), clock = Clock())
+        val config = policyConfig(minDaysSinceFirstLaunch = 0, minLaunchCount = 1, minSignificantEvents = 0)
+        val p = ReviewPrompt.create(
+            context,
+            ReviewPromptConfig.Builder().policy(DefaultReviewPolicy(config)).store(store).launcher(Launcher()).clock(Clock()).build(),
+        )
         p.recordLaunch()
         assertEquals(ReviewOutcome.Requested, p.maybeRequest(activity))
         assertEquals("7.7.7", store.load().versionOfRequests)
@@ -157,9 +166,9 @@ class ReviewPromptScenarioTest {
         val info: PackageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
         info.versionName = null
         shadowOf(context.packageManager).installPackage(info)
-        val p = ReviewPrompt.create(context = context, store = InMemoryReviewStore(), launcher = Launcher(), clock = Clock())
-        val e = assertThrows(ReviewPromptException::class.java) { runBlocking { p.evaluate() } }
-        assertTrue(e.message!!.contains("versionName"))
+        val p = promptOf(context, DefaultReviewPolicy(), InMemoryReviewStore(), Launcher(), Clock()) { installedVersionName(context) }
+        val e = runBlocking { p.evaluate() } as ReviewEvaluation.Failed
+        assertTrue(e.cause.message!!.contains("versionName"))
     }
 
     @Test
@@ -169,14 +178,14 @@ class ReviewPromptScenarioTest {
             val clock = Clock()
             val launcher = Launcher()
             val store = InMemoryReviewStore()
-            val config = DefaultReviewPolicy.Config(
+            val config = policyConfig(
                 minDaysSinceFirstLaunch = rnd.nextInt(0, 4), minLaunchCount = rnd.nextInt(0, 4),
                 minSignificantEvents = rnd.nextInt(0, 4), cooldownAfterRequest = rnd.nextInt(0, 20).days,
                 cooldownAfterDeclined = rnd.nextInt(0, 20).days, cooldownAfterNegative = rnd.nextInt(0, 20).days,
                 maxRequestsPerVersion = rnd.nextInt(1, 3),
             )
             var version = "1.0"
-            val p = ReviewPrompt.create(context, DefaultReviewPolicy(config), store, launcher, clock) { version }
+            val p = promptOf(context, DefaultReviewPolicy(config), store, launcher, clock) { version }
             repeat(200) {
                 when (rnd.nextInt(8)) {
                     0 -> p.recordLaunch()

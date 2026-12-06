@@ -1,5 +1,8 @@
 package net.plumt.growth.review
 
+import net.plumt.growth.review.internal.DefaultReviewPolicy
+import net.plumt.growth.review.internal.InMemoryReviewStore
+import net.plumt.growth.review.internal.SharedPreferencesReviewStore
 import android.app.Activity
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
@@ -38,7 +41,7 @@ class ReviewRegressionTest {
     fun `M1 리뷰 흐름이 끝나지 않아도 기록 함수는 멈추지 않는다`() = runBlocking {
         val store = InMemoryReviewStore()
         val launcher = GateLauncher()
-        val prompt = ReviewPrompt.create(context, allowAll, store, launcher, ReviewClock { 1000L }) { "1.0" }
+        val prompt = promptOf(context, allowAll, store, launcher, ReviewClock { 1000L }) { "1.0" }
         val request = async(start = CoroutineStart.UNDISPATCHED) { prompt.maybeRequest(activity) }
         launcher.entered.await()
         withTimeout(2_000) { prompt.recordLaunch() }
@@ -52,7 +55,7 @@ class ReviewRegressionTest {
     @Test
     fun `L5 버전 공급자가 던지면 maybeRequest 는 Failed 로 알린다`() = runBlocking {
         val boom = IllegalStateException("버전 없음")
-        val prompt = ReviewPrompt.create(context, allowAll, InMemoryReviewStore(), GateLauncher(), ReviewClock { 0L }) { throw boom }
+        val prompt = promptOf(context, allowAll, InMemoryReviewStore(), GateLauncher(), ReviewClock { 0L }) { throw boom }
         val outcome = prompt.maybeRequest(activity)
         assertTrue("받은 값: $outcome", outcome is ReviewOutcome.Failed && outcome.cause.cause === boom)
     }
@@ -60,11 +63,11 @@ class ReviewRegressionTest {
     @Test
     fun `M1 흐름이 떠 있는 동안 두 번째 요청은 기다리지 않고 REQUEST_IN_PROGRESS`() = runBlocking {
         val launcher = GateLauncher()
-        val prompt = ReviewPrompt.create(context, allowAll, InMemoryReviewStore(), launcher, ReviewClock { 1L }) { "1.0" }
+        val prompt = promptOf(context, allowAll, InMemoryReviewStore(), launcher, ReviewClock { 1L }) { "1.0" }
         val first = async(start = CoroutineStart.UNDISPATCHED) { prompt.maybeRequest(activity) }
         launcher.entered.await()
-        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.REQUEST_IN_PROGRESS), withTimeout(2_000) { prompt.maybeRequest(activity) })
-        assertEquals(ReviewDecision.Allow, withTimeout(2_000) { prompt.evaluate() })
+        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.RequestInProgress), withTimeout(2_000) { prompt.maybeRequest(activity) })
+        assertEquals(ReviewEvaluation.Allow, withTimeout(2_000) { prompt.evaluate() })
         launcher.release.complete(ReviewLaunchResult.FlowFinished)
         assertEquals(ReviewOutcome.Requested, first.await())
         // 끝난 뒤에는 다시 요청할 수 있다(정책이 허락하면)
@@ -81,7 +84,7 @@ class ReviewRegressionTest {
                 return ReviewLaunchResult.Failed(ReviewPromptException("Play 없음"))
             }
         }
-        val prompt = ReviewPrompt.create(context, allowAll, InMemoryReviewStore(), failing, ReviewClock { 1L }) { "1.0" }
+        val prompt = promptOf(context, allowAll, InMemoryReviewStore(), failing, ReviewClock { 1L }) { "1.0" }
         org.junit.Assert.assertThrows(kotlinx.coroutines.CancellationException::class.java) { runBlocking { prompt.maybeRequest(activity) } }
         assertTrue(prompt.maybeRequest(activity) is ReviewOutcome.Failed)
         assertTrue("실패 뒤에도 다시 시도한다", prompt.maybeRequest(activity) is ReviewOutcome.Failed)
@@ -97,7 +100,7 @@ class ReviewRegressionTest {
             override suspend fun save(state: ReviewState) = throw boom
         }
         val launcher = GateLauncher().apply { release.complete(ReviewLaunchResult.FlowFinished) }
-        val prompt = ReviewPrompt.create(context, allowAll, store, launcher, ReviewClock { 1L }) { "1.0" }
+        val prompt = promptOf(context, allowAll, store, launcher, ReviewClock { 1L }) { "1.0" }
         val outcome = prompt.maybeRequest(activity) as ReviewOutcome.Failed
         assertTrue(outcome.cause.cause === boom)
         assertEquals("판정 전 한 번, 기록 전 한 번 다시 읽는다", 2, loads)
@@ -106,16 +109,16 @@ class ReviewRegressionTest {
     @Test
     fun `M6 reset 은 카운터와 첫 실행 기록을 지운다`() = runBlocking {
         val store = InMemoryReviewStore(ReviewState(firstLaunchAtMillis = 5, launchCount = 9, versionOfRequests = "1.0", requestsInVersion = 1))
-        val prompt = ReviewPrompt.create(context, DefaultReviewPolicy(), store, GateLauncher(), ReviewClock { 10L }) { "1.0" }
+        val prompt = promptOf(context, DefaultReviewPolicy(), store, GateLauncher(), ReviewClock { 10L }) { "1.0" }
         prompt.reset()
         assertEquals(ReviewState(), store.load())
-        assertEquals(ReviewDecision.Deny(ReviewDenyReason.NO_LAUNCH_RECORDED), prompt.evaluate())
+        assertEquals(ReviewEvaluation.Deny(ReviewDenyReason.NoLaunchRecorded), prompt.evaluate())
     }
 
     @Test
     fun `M6 reset 은 SharedPreferences 저장소에서도 프로세스 재시작 뒤 비어 있다`() = runBlocking {
         val name = "reset-test"
-        val prompt = ReviewPrompt.create(context, allowAll, SharedPreferencesReviewStore(context, name), GateLauncher(), ReviewClock { 3L }) { "1.0" }
+        val prompt = promptOf(context, allowAll, SharedPreferencesReviewStore(context, name), GateLauncher(), ReviewClock { 3L }) { "1.0" }
         prompt.recordLaunch()
         prompt.recordNegativeMoment()
         prompt.reset()
@@ -125,7 +128,7 @@ class ReviewRegressionTest {
     @Test
     fun `L5 버전 공급자가 SDK 예외를 던지면 감싸지 않고 그대로 담는다`() = runBlocking {
         val own = ReviewPromptException("versionName 없음")
-        val prompt = ReviewPrompt.create(context, allowAll, InMemoryReviewStore(), GateLauncher(), ReviewClock { 0L }) { throw own }
+        val prompt = promptOf(context, allowAll, InMemoryReviewStore(), GateLauncher(), ReviewClock { 0L }) { throw own }
         assertTrue((prompt.maybeRequest(activity) as ReviewOutcome.Failed).cause === own)
     }
 }

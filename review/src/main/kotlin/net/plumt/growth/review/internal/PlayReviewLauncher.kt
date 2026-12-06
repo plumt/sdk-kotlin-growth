@@ -1,4 +1,4 @@
-package net.plumt.growth.review
+package net.plumt.growth.review.internal
 
 import android.app.Activity
 import android.content.Context
@@ -9,15 +9,18 @@ import com.google.android.gms.tasks.Task
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
+import net.plumt.growth.review.ReviewLaunchResult
+import net.plumt.growth.review.ReviewLauncher
+import net.plumt.growth.review.ReviewPromptException
 
 /**
  * Google Play In-App Review 로 [ReviewLauncher] 를 구현한다.
  *
  * Play 의 쿼터 때문에 요청해도 다이얼로그가 뜨지 않을 수 있고, 앱은 그것을 알 수 없다.
  * 그래서 성공 결과도 [ReviewLaunchResult.FlowFinished] 이며 "표시됨" 이라고 말하지 않는다.
- * 테스트에서는 Play 의 `FakeReviewManager` 를 [create] 에 넘겨 쓴다.
+ * 테스트에서는 Play 의 `FakeReviewManager` 를 생성자에 넘겨 쓴다(앱 테스트는 `FakeReviewLauncher` 를 쓴다).
  */
-public class PlayReviewLauncher internal constructor(
+internal class PlayReviewLauncher(
     private val reviewManager: ReviewManager,
 ) : ReviewLauncher {
 
@@ -50,17 +53,9 @@ public class PlayReviewLauncher internal constructor(
 
     private fun Throwable.asReviewPromptException(message: String): ReviewPromptException = ReviewPromptException(message, this)
 
-    public companion object {
+    companion object {
         /** Play 가 제공하는 실제 [ReviewManager] 로 만든다. */
-        @JvmStatic
-        public fun create(context: Context): PlayReviewLauncher =
+        fun create(context: Context): PlayReviewLauncher =
             PlayReviewLauncher(ReviewManagerFactory.create(context.applicationContext))
-
-        /**
-         * 지정한 [ReviewManager] 로 만든다 — 테스트에서 `FakeReviewManager` 를 끼울 때 쓴다.
-         * 이 시그니처는 Play 타입을 드러내므로 일반 앱 코드에서는 [create] 를 쓴다.
-         */
-        @JvmStatic
-        public fun create(reviewManager: ReviewManager): PlayReviewLauncher = PlayReviewLauncher(reviewManager)
     }
 }

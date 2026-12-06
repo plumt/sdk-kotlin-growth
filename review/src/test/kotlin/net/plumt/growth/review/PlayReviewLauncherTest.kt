@@ -1,5 +1,6 @@
 package net.plumt.growth.review
 
+import net.plumt.growth.review.internal.PlayReviewLauncher
 import android.app.Activity
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
@@ -34,7 +35,7 @@ class PlayReviewLauncherTest {
 
     @Test
     fun `정상 경로는 FlowFinished`() {
-        assertEquals(ReviewLaunchResult.FlowFinished, runWithLooper { PlayReviewLauncher.create(fake).launch(activity) })
+        assertEquals(ReviewLaunchResult.FlowFinished, runWithLooper { PlayReviewLauncher(fake).launch(activity) })
     }
 
     @Test
@@ -43,7 +44,7 @@ class PlayReviewLauncherTest {
         val manager = object : ReviewManager by fake {
             override fun requestReviewFlow(): Task<ReviewInfo> = Tasks.forException(boom)
         }
-        val r = runWithLooper { PlayReviewLauncher.create(manager).launch(activity) } as ReviewLaunchResult.Failed
+        val r = runWithLooper { PlayReviewLauncher(manager).launch(activity) } as ReviewLaunchResult.Failed
         assertSame(boom, r.cause.cause)
         assertTrue(r.cause.message!!.isNotBlank())
     }
@@ -54,7 +55,7 @@ class PlayReviewLauncherTest {
         val manager = object : ReviewManager by fake {
             override fun launchReviewFlow(activity: Activity, info: ReviewInfo): Task<Void> = Tasks.forException(boom)
         }
-        val r = runWithLooper { PlayReviewLauncher.create(manager).launch(activity) } as ReviewLaunchResult.Failed
+        val r = runWithLooper { PlayReviewLauncher(manager).launch(activity) } as ReviewLaunchResult.Failed
         assertSame(boom, r.cause.cause)
     }
 
@@ -64,7 +65,7 @@ class PlayReviewLauncherTest {
             override fun requestReviewFlow(): Task<ReviewInfo> =
                 TaskCompletionSource<ReviewInfo>().also { it.setException(RuntimeException()) }.task
         }
-        assertTrue(runWithLooper { PlayReviewLauncher.create(manager).launch(activity) } is ReviewLaunchResult.Failed)
+        assertTrue(runWithLooper { PlayReviewLauncher(manager).launch(activity) } is ReviewLaunchResult.Failed)
     }
 
     @Test
@@ -73,7 +74,7 @@ class PlayReviewLauncherTest {
             override fun requestReviewFlow(): Task<ReviewInfo> = TaskCompletionSource<ReviewInfo>().task
         }
         runBlocking {
-            val job = async(start = CoroutineStart.UNDISPATCHED) { PlayReviewLauncher.create(manager).launch(activity) }
+            val job = async(start = CoroutineStart.UNDISPATCHED) { PlayReviewLauncher(manager).launch(activity) }
             yield()
             job.cancel()
             assertThrows(CancellationException::class.java) { runBlocking { job.await() } }
@@ -82,6 +83,6 @@ class PlayReviewLauncherTest {
 
     @Test
     fun `Context 로 만든 기본 런처도 생성된다`() {
-        assertTrue(PlayReviewLauncher.create(context) is ReviewLauncher)
+        assertTrue(ReviewLauncher.play(context) is ReviewLauncher)
     }
 }

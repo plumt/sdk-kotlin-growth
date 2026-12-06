@@ -1,59 +1,40 @@
-public final class net/plumt/growth/review/DefaultReviewPolicy : net/plumt/growth/review/ReviewPolicy {
+public final class net/plumt/growth/review/FakeReviewLauncher : net/plumt/growth/review/ReviewLauncher {
 	public fun <init> ()V
-	public fun <init> (Lnet/plumt/growth/review/DefaultReviewPolicy$Config;)V
-	public synthetic fun <init> (Lnet/plumt/growth/review/DefaultReviewPolicy$Config;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun evaluate (Lnet/plumt/growth/review/ReviewState;JLjava/lang/String;)Lnet/plumt/growth/review/ReviewDecision;
-}
-
-public final class net/plumt/growth/review/DefaultReviewPolicy$Config {
-	public fun <init> ()V
-	public fun <init> (I)V
-	public fun <init> (II)V
-	public fun <init> (III)V
-	public synthetic fun <init> (IIIJJJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIIJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIIJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIIJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIIJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()I
-	public final fun component2 ()I
-	public final fun component3 ()I
-	public final fun component4-UwyO8pc ()J
-	public final fun component5-UwyO8pc ()J
-	public final fun component6-UwyO8pc ()J
-	public final fun component7 ()I
-	public final fun copy-NrqJHPo (IIIJJJI)Lnet/plumt/growth/review/DefaultReviewPolicy$Config;
-	public static synthetic fun copy-NrqJHPo$default (Lnet/plumt/growth/review/DefaultReviewPolicy$Config;IIIJJJIILjava/lang/Object;)Lnet/plumt/growth/review/DefaultReviewPolicy$Config;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getCooldownAfterDeclined-UwyO8pc ()J
-	public final fun getCooldownAfterNegative-UwyO8pc ()J
-	public final fun getCooldownAfterRequest-UwyO8pc ()J
-	public final fun getMaxRequestsPerVersion ()I
-	public final fun getMinDaysSinceFirstLaunch ()I
-	public final fun getMinLaunchCount ()I
-	public final fun getMinSignificantEvents ()I
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class net/plumt/growth/review/InMemoryReviewStore : net/plumt/growth/review/ReviewStore {
-	public fun <init> ()V
-	public fun <init> (Lnet/plumt/growth/review/ReviewState;)V
-	public synthetic fun <init> (Lnet/plumt/growth/review/ReviewState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun save (Lnet/plumt/growth/review/ReviewState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class net/plumt/growth/review/PlayReviewLauncher : net/plumt/growth/review/ReviewLauncher {
-	public static final field Companion Lnet/plumt/growth/review/PlayReviewLauncher$Companion;
-	public static final fun create (Landroid/content/Context;)Lnet/plumt/growth/review/PlayReviewLauncher;
-	public static final fun create (Lcom/google/android/play/core/review/ReviewManager;)Lnet/plumt/growth/review/PlayReviewLauncher;
+	public final fun getLaunchCount ()I
+	public final fun getNextResult ()Lnet/plumt/growth/review/ReviewLaunchResult;
 	public fun launch (Landroid/app/Activity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setNextResult (Lnet/plumt/growth/review/ReviewLaunchResult;)V
 }
 
-public final class net/plumt/growth/review/PlayReviewLauncher$Companion {
-	public final fun create (Landroid/content/Context;)Lnet/plumt/growth/review/PlayReviewLauncher;
-	public final fun create (Lcom/google/android/play/core/review/ReviewManager;)Lnet/plumt/growth/review/PlayReviewLauncher;
+public final class net/plumt/growth/review/FakeReviewPrompt : net/plumt/growth/review/ReviewPrompt {
+	public static final field START_MILLIS J
+	public fun <init> ()V
+	public fun <init> (Lnet/plumt/growth/review/ReviewPolicy;)V
+	public fun <init> (Lnet/plumt/growth/review/ReviewPolicy;Ljava/lang/String;)V
+	public synthetic fun <init> (Lnet/plumt/growth/review/ReviewPolicy;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun advanceMillis (J)V
+	public fun evaluate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getLauncher ()Lnet/plumt/growth/review/FakeReviewLauncher;
+	public final fun getNowMillis ()J
+	public final fun getStore ()Lnet/plumt/growth/review/ReviewStore;
+	public fun maybeRequest (Landroid/app/Activity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordDeclined (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordLaunch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordNegativeMoment (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordSignificantEvent (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reset (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setAppVersion (Ljava/lang/String;)V
+	public final fun setNowMillis (J)V
+}
+
+public abstract interface class net/plumt/growth/review/ReviewCallHandle {
+	public abstract fun cancel ()V
+	public abstract fun isActive ()Z
+}
+
+public abstract interface class net/plumt/growth/review/ReviewCallback {
+	public abstract fun onResult (Ljava/lang/Object;)V
 }
 
 public abstract interface class net/plumt/growth/review/ReviewClock {
@@ -77,28 +58,100 @@ public final class net/plumt/growth/review/ReviewDecision$Allow : net/plumt/grow
 
 public final class net/plumt/growth/review/ReviewDecision$Deny : net/plumt/growth/review/ReviewDecision {
 	public fun <init> (Lnet/plumt/growth/review/ReviewDenyReason;)V
-	public final fun component1 ()Lnet/plumt/growth/review/ReviewDenyReason;
-	public final fun copy (Lnet/plumt/growth/review/ReviewDenyReason;)Lnet/plumt/growth/review/ReviewDecision$Deny;
-	public static synthetic fun copy$default (Lnet/plumt/growth/review/ReviewDecision$Deny;Lnet/plumt/growth/review/ReviewDenyReason;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewDecision$Deny;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getReason ()Lnet/plumt/growth/review/ReviewDenyReason;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class net/plumt/growth/review/ReviewDenyReason : java/lang/Enum {
-	public static final field NOT_ENOUGH_EVENTS Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field NOT_ENOUGH_LAUNCHES Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field NO_LAUNCH_RECORDED Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field RECENTLY_DECLINED Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field RECENTLY_REQUESTED Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field RECENT_NEGATIVE_MOMENT Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field REQUEST_IN_PROGRESS Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field TOO_SOON_AFTER_FIRST_LAUNCH Lnet/plumt/growth/review/ReviewDenyReason;
-	public static final field VERSION_LIMIT_REACHED Lnet/plumt/growth/review/ReviewDenyReason;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lnet/plumt/growth/review/ReviewDenyReason;
-	public static fun values ()[Lnet/plumt/growth/review/ReviewDenyReason;
+public abstract interface class net/plumt/growth/review/ReviewDenyReason {
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$NoLaunchRecorded : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$NoLaunchRecorded;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$NotEnoughEvents : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$NotEnoughEvents;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$NotEnoughLaunches : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$NotEnoughLaunches;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$RecentNegativeMoment : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$RecentNegativeMoment;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$RecentlyDeclined : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$RecentlyDeclined;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$RecentlyRequested : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$RecentlyRequested;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$RequestInProgress : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$RequestInProgress;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$TooSoonAfterFirstLaunch : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$TooSoonAfterFirstLaunch;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewDenyReason$VersionLimitReached : net/plumt/growth/review/ReviewDenyReason {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewDenyReason$VersionLimitReached;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class net/plumt/growth/review/ReviewEvaluation {
+}
+
+public final class net/plumt/growth/review/ReviewEvaluation$Allow : net/plumt/growth/review/ReviewEvaluation {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewEvaluation$Allow;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewEvaluation$Deny : net/plumt/growth/review/ReviewEvaluation {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lnet/plumt/growth/review/ReviewDenyReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewEvaluation$Failed : net/plumt/growth/review/ReviewEvaluation {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lnet/plumt/growth/review/ReviewPromptException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class net/plumt/growth/review/ReviewLaunchResult {
@@ -106,9 +159,6 @@ public abstract interface class net/plumt/growth/review/ReviewLaunchResult {
 
 public final class net/plumt/growth/review/ReviewLaunchResult$Failed : net/plumt/growth/review/ReviewLaunchResult {
 	public fun <init> (Lnet/plumt/growth/review/ReviewPromptException;)V
-	public final fun component1 ()Lnet/plumt/growth/review/ReviewPromptException;
-	public final fun copy (Lnet/plumt/growth/review/ReviewPromptException;)Lnet/plumt/growth/review/ReviewLaunchResult$Failed;
-	public static synthetic fun copy$default (Lnet/plumt/growth/review/ReviewLaunchResult$Failed;Lnet/plumt/growth/review/ReviewPromptException;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewLaunchResult$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Lnet/plumt/growth/review/ReviewPromptException;
 	public fun hashCode ()I
@@ -123,17 +173,19 @@ public final class net/plumt/growth/review/ReviewLaunchResult$FlowFinished : net
 }
 
 public abstract interface class net/plumt/growth/review/ReviewLauncher {
+	public static final field Companion Lnet/plumt/growth/review/ReviewLauncher$Companion;
 	public abstract fun launch (Landroid/app/Activity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun play (Landroid/content/Context;)Lnet/plumt/growth/review/ReviewLauncher;
+}
+
+public final class net/plumt/growth/review/ReviewLauncher$Companion {
+	public final fun play (Landroid/content/Context;)Lnet/plumt/growth/review/ReviewLauncher;
 }
 
 public abstract interface class net/plumt/growth/review/ReviewOutcome {
 }
 
 public final class net/plumt/growth/review/ReviewOutcome$Failed : net/plumt/growth/review/ReviewOutcome {
-	public fun <init> (Lnet/plumt/growth/review/ReviewPromptException;)V
-	public final fun component1 ()Lnet/plumt/growth/review/ReviewPromptException;
-	public final fun copy (Lnet/plumt/growth/review/ReviewPromptException;)Lnet/plumt/growth/review/ReviewOutcome$Failed;
-	public static synthetic fun copy$default (Lnet/plumt/growth/review/ReviewOutcome$Failed;Lnet/plumt/growth/review/ReviewPromptException;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewOutcome$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Lnet/plumt/growth/review/ReviewPromptException;
 	public fun hashCode ()I
@@ -141,10 +193,6 @@ public final class net/plumt/growth/review/ReviewOutcome$Failed : net/plumt/grow
 }
 
 public final class net/plumt/growth/review/ReviewOutcome$NotEligible : net/plumt/growth/review/ReviewOutcome {
-	public fun <init> (Lnet/plumt/growth/review/ReviewDenyReason;)V
-	public final fun component1 ()Lnet/plumt/growth/review/ReviewDenyReason;
-	public final fun copy (Lnet/plumt/growth/review/ReviewDenyReason;)Lnet/plumt/growth/review/ReviewOutcome$NotEligible;
-	public static synthetic fun copy$default (Lnet/plumt/growth/review/ReviewOutcome$NotEligible;Lnet/plumt/growth/review/ReviewDenyReason;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewOutcome$NotEligible;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getReason ()Lnet/plumt/growth/review/ReviewDenyReason;
 	public fun hashCode ()I
@@ -159,34 +207,103 @@ public final class net/plumt/growth/review/ReviewOutcome$Requested : net/plumt/g
 }
 
 public abstract interface class net/plumt/growth/review/ReviewPolicy {
+	public static final field Companion Lnet/plumt/growth/review/ReviewPolicy$Companion;
+	public static fun defaultPolicy (Lnet/plumt/growth/review/ReviewPolicyConfig;)Lnet/plumt/growth/review/ReviewPolicy;
 	public abstract fun evaluate (Lnet/plumt/growth/review/ReviewState;JLjava/lang/String;)Lnet/plumt/growth/review/ReviewDecision;
+}
+
+public final class net/plumt/growth/review/ReviewPolicy$Companion {
+	public final fun defaultPolicy (Lnet/plumt/growth/review/ReviewPolicyConfig;)Lnet/plumt/growth/review/ReviewPolicy;
+	public static synthetic fun defaultPolicy$default (Lnet/plumt/growth/review/ReviewPolicy$Companion;Lnet/plumt/growth/review/ReviewPolicyConfig;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewPolicy;
+}
+
+public final class net/plumt/growth/review/ReviewPolicyConfig {
+	public static final field Companion Lnet/plumt/growth/review/ReviewPolicyConfig$Companion;
+	public static final field DEFAULT Lnet/plumt/growth/review/ReviewPolicyConfig;
+	public synthetic fun <init> (IIIJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCooldownAfterDeclinedMillis ()J
+	public final fun getCooldownAfterNegativeMillis ()J
+	public final fun getCooldownAfterRequestMillis ()J
+	public final fun getMaxRequestsPerVersion ()I
+	public final fun getMinDaysSinceFirstLaunch ()I
+	public final fun getMinLaunchCount ()I
+	public final fun getMinSignificantEvents ()I
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewPolicyConfig$Builder {
+	public fun <init> ()V
+	public final fun build ()Lnet/plumt/growth/review/ReviewPolicyConfig;
+	public final fun cooldownAfterDeclined-LRDsOJo (J)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun cooldownAfterDeclinedMillis (J)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun cooldownAfterNegative-LRDsOJo (J)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun cooldownAfterNegativeMillis (J)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun cooldownAfterRequest-LRDsOJo (J)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun cooldownAfterRequestMillis (J)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun maxRequestsPerVersion (I)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun minDaysSinceFirstLaunch (I)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun minLaunchCount (I)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+	public final fun minSignificantEvents (I)Lnet/plumt/growth/review/ReviewPolicyConfig$Builder;
+}
+
+public final class net/plumt/growth/review/ReviewPolicyConfig$Companion {
 }
 
 public abstract interface class net/plumt/growth/review/ReviewPrompt {
 	public static final field Companion Lnet/plumt/growth/review/ReviewPrompt$Companion;
 	public static fun create (Landroid/content/Context;)Lnet/plumt/growth/review/ReviewPrompt;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;)Lnet/plumt/growth/review/ReviewPrompt;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;)Lnet/plumt/growth/review/ReviewPrompt;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;)Lnet/plumt/growth/review/ReviewPrompt;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;Lnet/plumt/growth/review/ReviewClock;)Lnet/plumt/growth/review/ReviewPrompt;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;Lnet/plumt/growth/review/ReviewClock;Lkotlin/jvm/functions/Function0;)Lnet/plumt/growth/review/ReviewPrompt;
+	public static fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPromptConfig;)Lnet/plumt/growth/review/ReviewPrompt;
 	public abstract fun evaluate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun evaluate (Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 	public abstract fun maybeRequest (Landroid/app/Activity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun maybeRequest (Landroid/app/Activity;Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 	public abstract fun recordDeclined (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordDeclined (Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 	public abstract fun recordLaunch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordLaunch (Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 	public abstract fun recordNegativeMoment (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordNegativeMoment (Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 	public abstract fun recordSignificantEvent (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun recordSignificantEvent (Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 	public abstract fun reset (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reset (Lnet/plumt/growth/review/ReviewCallback;)Lnet/plumt/growth/review/ReviewCallHandle;
 }
 
 public final class net/plumt/growth/review/ReviewPrompt$Companion {
 	public final fun create (Landroid/content/Context;)Lnet/plumt/growth/review/ReviewPrompt;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;)Lnet/plumt/growth/review/ReviewPrompt;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;)Lnet/plumt/growth/review/ReviewPrompt;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;)Lnet/plumt/growth/review/ReviewPrompt;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;Lnet/plumt/growth/review/ReviewClock;)Lnet/plumt/growth/review/ReviewPrompt;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;Lnet/plumt/growth/review/ReviewClock;Lkotlin/jvm/functions/Function0;)Lnet/plumt/growth/review/ReviewPrompt;
-	public static synthetic fun create$default (Lnet/plumt/growth/review/ReviewPrompt$Companion;Landroid/content/Context;Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;Lnet/plumt/growth/review/ReviewClock;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewPrompt;
+	public final fun create (Landroid/content/Context;Lnet/plumt/growth/review/ReviewPromptConfig;)Lnet/plumt/growth/review/ReviewPrompt;
+	public static synthetic fun create$default (Lnet/plumt/growth/review/ReviewPrompt$Companion;Landroid/content/Context;Lnet/plumt/growth/review/ReviewPromptConfig;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewPrompt;
+}
+
+public final class net/plumt/growth/review/ReviewPromptConfig {
+	public static final field Companion Lnet/plumt/growth/review/ReviewPromptConfig$Companion;
+	public static final field DEFAULT Lnet/plumt/growth/review/ReviewPromptConfig;
+	public synthetic fun <init> (Lnet/plumt/growth/review/ReviewPolicy;Lnet/plumt/growth/review/ReviewStore;Lnet/plumt/growth/review/ReviewLauncher;Lnet/plumt/growth/review/ReviewClock;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppVersionProvider ()Lkotlin/jvm/functions/Function0;
+	public final fun getClock ()Lnet/plumt/growth/review/ReviewClock;
+	public final fun getLauncher ()Lnet/plumt/growth/review/ReviewLauncher;
+	public final fun getPolicy ()Lnet/plumt/growth/review/ReviewPolicy;
+	public final fun getStore ()Lnet/plumt/growth/review/ReviewStore;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/plumt/growth/review/ReviewPromptConfig$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewPromptConfig$Builder {
+	public fun <init> ()V
+	public final fun appVersionProvider (Lkotlin/jvm/functions/Function0;)Lnet/plumt/growth/review/ReviewPromptConfig$Builder;
+	public final fun build ()Lnet/plumt/growth/review/ReviewPromptConfig;
+	public final fun clock (Lnet/plumt/growth/review/ReviewClock;)Lnet/plumt/growth/review/ReviewPromptConfig$Builder;
+	public final fun launcher (Lnet/plumt/growth/review/ReviewLauncher;)Lnet/plumt/growth/review/ReviewPromptConfig$Builder;
+	public final fun policy (Lnet/plumt/growth/review/ReviewPolicy;)Lnet/plumt/growth/review/ReviewPromptConfig$Builder;
+	public final fun store (Lnet/plumt/growth/review/ReviewStore;)Lnet/plumt/growth/review/ReviewPromptConfig$Builder;
+}
+
+public final class net/plumt/growth/review/ReviewPromptConfig$Companion {
 }
 
 public final class net/plumt/growth/review/ReviewPromptException : java/lang/Exception {
@@ -195,20 +312,34 @@ public final class net/plumt/growth/review/ReviewPromptException : java/lang/Exc
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 
+public abstract interface class net/plumt/growth/review/ReviewRecordResult {
+}
+
+public final class net/plumt/growth/review/ReviewRecordResult$Failed : net/plumt/growth/review/ReviewRecordResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lnet/plumt/growth/review/ReviewPromptException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/review/ReviewRecordResult$Recorded : net/plumt/growth/review/ReviewRecordResult {
+	public static final field INSTANCE Lnet/plumt/growth/review/ReviewRecordResult$Recorded;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class net/plumt/growth/review/ReviewState {
 	public fun <init> ()V
+	public fun <init> (Ljava/lang/Long;)V
+	public fun <init> (Ljava/lang/Long;I)V
+	public fun <init> (Ljava/lang/Long;II)V
+	public fun <init> (Ljava/lang/Long;IILjava/lang/Long;)V
+	public fun <init> (Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;)V
+	public fun <init> (Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)V
+	public fun <init> (Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;)V
 	public fun <init> (Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;I)V
 	public synthetic fun <init> (Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/lang/Long;
-	public final fun component2 ()I
-	public final fun component3 ()I
-	public final fun component4 ()Ljava/lang/Long;
-	public final fun component5 ()Ljava/lang/Long;
-	public final fun component6 ()Ljava/lang/Long;
-	public final fun component7 ()Ljava/lang/String;
-	public final fun component8 ()I
-	public final fun copy (Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;I)Lnet/plumt/growth/review/ReviewState;
-	public static synthetic fun copy$default (Lnet/plumt/growth/review/ReviewState;Ljava/lang/Long;IILjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;IILjava/lang/Object;)Lnet/plumt/growth/review/ReviewState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFirstLaunchAtMillis ()Ljava/lang/Long;
 	public final fun getLastDeclinedAtMillis ()Ljava/lang/Long;
@@ -224,20 +355,23 @@ public final class net/plumt/growth/review/ReviewState {
 }
 
 public abstract interface class net/plumt/growth/review/ReviewStore {
+	public static final field Companion Lnet/plumt/growth/review/ReviewStore$Companion;
+	public static final field DEFAULT_FILE_NAME Ljava/lang/String;
+	public static fun inMemory ()Lnet/plumt/growth/review/ReviewStore;
+	public static fun inMemory (Lnet/plumt/growth/review/ReviewState;)Lnet/plumt/growth/review/ReviewStore;
 	public abstract fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun save (Lnet/plumt/growth/review/ReviewState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun sharedPreferences (Landroid/content/Context;)Lnet/plumt/growth/review/ReviewStore;
+	public static fun sharedPreferences (Landroid/content/Context;Ljava/lang/String;)Lnet/plumt/growth/review/ReviewStore;
 }
 
-public final class net/plumt/growth/review/SharedPreferencesReviewStore : net/plumt/growth/review/ReviewStore {
-	public static final field Companion Lnet/plumt/growth/review/SharedPreferencesReviewStore$Companion;
+public final class net/plumt/growth/review/ReviewStore$Companion {
 	public static final field DEFAULT_FILE_NAME Ljava/lang/String;
-	public fun <init> (Landroid/content/Context;)V
-	public fun <init> (Landroid/content/Context;Ljava/lang/String;)V
-	public synthetic fun <init> (Landroid/content/Context;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun save (Lnet/plumt/growth/review/ReviewState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class net/plumt/growth/review/SharedPreferencesReviewStore$Companion {
+	public final fun inMemory ()Lnet/plumt/growth/review/ReviewStore;
+	public final fun inMemory (Lnet/plumt/growth/review/ReviewState;)Lnet/plumt/growth/review/ReviewStore;
+	public static synthetic fun inMemory$default (Lnet/plumt/growth/review/ReviewStore$Companion;Lnet/plumt/growth/review/ReviewState;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewStore;
+	public final fun sharedPreferences (Landroid/content/Context;)Lnet/plumt/growth/review/ReviewStore;
+	public final fun sharedPreferences (Landroid/content/Context;Ljava/lang/String;)Lnet/plumt/growth/review/ReviewStore;
+	public static synthetic fun sharedPreferences$default (Lnet/plumt/growth/review/ReviewStore$Companion;Landroid/content/Context;Ljava/lang/String;ILjava/lang/Object;)Lnet/plumt/growth/review/ReviewStore;
 }
 

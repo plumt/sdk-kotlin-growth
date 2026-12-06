@@ -1,5 +1,9 @@
 package net.plumt.growth.review
 
+import net.plumt.growth.review.internal.DefaultReviewPolicy
+import net.plumt.growth.review.internal.InMemoryReviewStore
+import net.plumt.growth.review.internal.SharedPreferencesReviewStore
+import net.plumt.growth.review.internal.PlayReviewLauncher
 import android.app.Activity
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
@@ -36,11 +40,11 @@ class ReviewPromptTest {
     private val store = InMemoryReviewStore()
     private val launcher = RecordingLauncher()
     private val policy = DefaultReviewPolicy(
-        DefaultReviewPolicy.Config(minDaysSinceFirstLaunch = 1, minLaunchCount = 2, minSignificantEvents = 1),
+        policyConfig(minDaysSinceFirstLaunch = 1, minLaunchCount = 2, minSignificantEvents = 1),
     )
     private var version = "1.0.0"
 
-    private val prompt = ReviewPrompt.create(
+    private val prompt = promptOf(
         context = ApplicationProvider.getApplicationContext<Application>(),
         policy = policy,
         store = store,
@@ -60,7 +64,7 @@ class ReviewPromptTest {
     fun `조건 전에는 요청하지 않고 이유를 돌려준다`() = runBlocking {
         prompt.recordLaunch()
         val outcome = prompt.maybeRequest(activity)
-        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.TOO_SOON_AFTER_FIRST_LAUNCH), outcome)
+        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.TooSoonAfterFirstLaunch), outcome)
         assertEquals(0, launcher.launches)
     }
 
@@ -74,7 +78,7 @@ class ReviewPromptTest {
         assertEquals(1, saved.requestsFor("1.0.0"))
 
         clock.now += 365.days.inWholeMilliseconds
-        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.VERSION_LIMIT_REACHED), prompt.maybeRequest(activity))
+        assertEquals(ReviewOutcome.NotEligible(ReviewDenyReason.VersionLimitReached), prompt.maybeRequest(activity))
         assertEquals(1, launcher.launches)
 
         version = "1.1.0"
@@ -98,17 +102,17 @@ class ReviewPromptTest {
     fun `부정적 순간을 기록하면 쿨다운 동안 막는다`() = runBlocking {
         makeEligible()
         prompt.recordNegativeMoment()
-        assertEquals(ReviewDecision.Deny(ReviewDenyReason.RECENT_NEGATIVE_MOMENT), prompt.evaluate())
+        assertEquals(ReviewEvaluation.Deny(ReviewDenyReason.RecentNegativeMoment), prompt.evaluate())
         assertEquals(0, launcher.launches)
         clock.now += 15.days.inWholeMilliseconds
-        assertEquals(ReviewDecision.Allow, prompt.evaluate())
+        assertEquals(ReviewEvaluation.Allow, prompt.evaluate())
     }
 
     @Test
     fun `거절을 기록하면 거절 쿨다운 동안 막는다`() = runBlocking {
         makeEligible()
         prompt.recordDeclined()
-        assertEquals(ReviewDecision.Deny(ReviewDenyReason.RECENTLY_DECLINED), prompt.evaluate())
+        assertEquals(ReviewEvaluation.Deny(ReviewDenyReason.RecentlyDeclined), prompt.evaluate())
     }
 
     @Test
@@ -127,7 +131,7 @@ class ReviewPromptTest {
             override suspend fun load(): ReviewState = throw IllegalStateException("디스크 오류")
             override suspend fun save(state: ReviewState) = Unit
         }
-        val p = ReviewPrompt.create(
+        val p = promptOf(
             ApplicationProvider.getApplicationContext<Application>(),
             policy, broken, launcher, clock, { version },
         )
@@ -146,8 +150,8 @@ class ReviewPromptTest {
     @Test
     fun `Play FakeReviewManager 로 끝까지 요청하면 Requested 이다`() {
         val context = ApplicationProvider.getApplicationContext<Application>()
-        val real = ReviewPrompt.create(
-            context, policy, store, PlayReviewLauncher.create(FakeReviewManager(context)), clock, { version },
+        val real = promptOf(
+            context, policy, store, PlayReviewLauncher(FakeReviewManager(context)), clock, { version },
         )
         val outcome = runWithLooper {
             makeEligible()

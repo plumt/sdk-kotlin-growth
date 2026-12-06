@@ -1,5 +1,7 @@
 package net.plumt.growth.review
 
+import net.plumt.growth.review.internal.InMemoryReviewStore
+import net.plumt.growth.review.internal.SharedPreferencesReviewStore
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -94,7 +96,7 @@ class ReviewStateAndStoreTest {
 
     @Test
     fun `기본 파일 이름과 빈 파일 이름 검사`() {
-        assertEquals("net.plumt.growth.review", SharedPreferencesReviewStore.DEFAULT_FILE_NAME)
+        assertEquals("net.plumt.growth.review", ReviewStore.DEFAULT_FILE_NAME)
         assertEquals(ReviewState(), runBlocking { SharedPreferencesReviewStore(context).load() })
         val e = assertThrows(IllegalArgumentException::class.java) { SharedPreferencesReviewStore(context, " ") }
         assertTrue(e.message!!.contains("fileName"))
