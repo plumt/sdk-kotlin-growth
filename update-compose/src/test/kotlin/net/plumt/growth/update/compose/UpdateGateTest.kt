@@ -32,10 +32,11 @@ class UpdateGateTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val texts = UpdateTexts(
-        "선택 제목", "선택 설명", "준비 제목", "준비 설명", "필수 제목", "필수 설명", "실패 제목", "실패 설명", "확인", "재시작", "나중에", "재시도",
-    )
-    private val optional = UpdateUiModel.Optional(UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE))
+    private val texts = UpdateTexts.Builder()
+        .optionalTitle("선택 제목").optionalMessage("선택 설명").readyTitle("준비 제목").readyMessage("준비 설명")
+        .requiredTitle("필수 제목").requiredMessage("필수 설명").checkFailedTitle("실패 제목").checkFailedMessage("실패 설명")
+        .confirm("확인").install("재시작").later("나중에").retry("재시도").build()
+    private val optional = UpdateUiModel.Optional(UpdateAction.StartPlay(PlayUpdateType.Flexible))
     private val required = ForceUpdateDecision.Required(InstalledVersion("1.0", 1), "2.0", null)
     private val blocking = UpdateUiModel.Blocking(required, UpdateAction.BlockUntilStoreUpdate(required))
 
@@ -84,11 +85,11 @@ class UpdateGateTest {
 
     @Test
     fun `H1 강제 중 Play 즉시 업데이트 동작이어도 본문을 그리지 않는다`() {
-        listOf(UpdateAction.StartPlay(PlayUpdateType.IMMEDIATE), UpdateAction.ResumePlayImmediate, UpdateAction.InstallDownloaded).forEach {
+        listOf(UpdateAction.StartPlay(PlayUpdateType.Immediate), UpdateAction.ResumePlayImmediate, UpdateAction.InstallDownloaded).forEach {
             val model = UpdateUiModel.from(UpdateCheckResult(required, PlayUpdateAvailability.NotAvailable, it))
             assertTrue(model is UpdateUiModel.Blocking)
         }
-        show(UpdateUiModel.Blocking(required, UpdateAction.StartPlay(PlayUpdateType.IMMEDIATE)))
+        show(UpdateUiModel.Blocking(required, UpdateAction.StartPlay(PlayUpdateType.Immediate)))
         rule.onNodeWithText("본문").assertDoesNotExist()
         rule.onNodeWithTag(UpdateGateTags.BLOCKING_SCREEN).assertIsDisplayed()
         rule.onNodeWithTag(UpdateGateTags.DIALOG_LATER).assertDoesNotExist()
@@ -96,7 +97,7 @@ class UpdateGateTest {
 
     @Test
     fun `H1 모델이 바뀌어도 강제인 동안 본문은 한 번도 그려지지 않는다`() {
-        var model by mutableStateOf<UpdateUiModel>(UpdateUiModel.Blocking(required, UpdateAction.StartPlay(PlayUpdateType.IMMEDIATE)))
+        var model by mutableStateOf<UpdateUiModel>(UpdateUiModel.Blocking(required, UpdateAction.StartPlay(PlayUpdateType.Immediate)))
         var contentDrawn = 0
         rule.setContent {
             UpdateGate(model, onConfirm = {}, onDismiss = {}, texts = texts) { contentDrawn++; Text("본문") }
@@ -112,7 +113,7 @@ class UpdateGateTest {
 
     @Test
     fun `CheckFailed 면 본문 없이 다시 시도 버튼만 있다`() {
-        val failed = ForceUpdateDecision.CheckFailed(UpdateException("오프라인"), CheckFailureReason.SOURCE_UNAVAILABLE)
+        val failed = ForceUpdateDecision.CheckFailed(UpdateException("오프라인"), CheckFailureReason.SourceUnavailable)
         show(UpdateUiModel.CheckFailed(failed))
         rule.onNodeWithText("본문").assertDoesNotExist()
         rule.onNodeWithText("실패 제목").assertIsDisplayed()
@@ -142,7 +143,7 @@ class UpdateGateTest {
 
     @Test
     fun `실패 화면의 기본 문구도 리소스에서 읽는다`() {
-        val failed = ForceUpdateDecision.CheckFailed(UpdateException("x"), CheckFailureReason.INVALID_REQUIREMENT)
+        val failed = ForceUpdateDecision.CheckFailed(UpdateException("x"), CheckFailureReason.InvalidRequirement)
         rule.setContent { UpdateGate(UpdateUiModel.CheckFailed(failed), onConfirm = {}, onDismiss = {}) { Text("본문") } }
         rule.onNodeWithText("Try again").assertIsDisplayed()
     }

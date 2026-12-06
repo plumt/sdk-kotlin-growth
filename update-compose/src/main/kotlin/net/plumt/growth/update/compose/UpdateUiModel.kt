@@ -15,7 +15,13 @@ public sealed interface UpdateUiModel {
     public data object Hidden : UpdateUiModel
 
     /** 선택 업데이트를 권하는 다이얼로그([action] 은 Play 로 시작할 동작). 거절할 수 있다. */
-    public data class Optional(val action: UpdateAction.StartPlay) : UpdateUiModel
+    public class Optional(public val action: UpdateAction.StartPlay) : UpdateUiModel {
+        override fun equals(other: Any?): Boolean = other is Optional && other.action == action
+
+        override fun hashCode(): Int = action.hashCode()
+
+        override fun toString(): String = "Optional(action=$action)"
+    }
 
     /** 내려받은 업데이트를 설치(앱 재시작)하라는 다이얼로그. 거절할 수 있다(강제가 아닐 때만 나온다). */
     public data object ReadyToInstall : UpdateUiModel
@@ -30,13 +36,25 @@ public sealed interface UpdateUiModel {
      * @property required 강제 판정
      * @property action 확인 버튼이 실행할 동작
      */
-    public data class Blocking(val required: ForceUpdateDecision.Required, val action: UpdateAction) : UpdateUiModel {
+    public class Blocking(public val required: ForceUpdateDecision.Required, public val action: UpdateAction) : UpdateUiModel {
         /** 확인 버튼이 Play 흐름(`AppUpdater.start`)이 아니라 스토어 링크를 열어야 하는지. */
         public val opensStore: Boolean get() = action is UpdateAction.BlockUntilStoreUpdate
+
+        override fun equals(other: Any?): Boolean = other is Blocking && other.required == required && other.action == action
+
+        override fun hashCode(): Int = 31 * required.hashCode() + action.hashCode()
+
+        override fun toString(): String = "Blocking(required=$required, action=$action)"
     }
 
     /** 원격 판정이 실패했고 실패 정책이 막기로 했다. 확인 버튼은 다시 확인(`AppUpdater.check`)한다. 닫을 수 없다. */
-    public data class CheckFailed(val failure: ForceUpdateDecision.CheckFailed) : UpdateUiModel
+    public class CheckFailed(public val failure: ForceUpdateDecision.CheckFailed) : UpdateUiModel {
+        override fun equals(other: Any?): Boolean = other is CheckFailed && other.failure == failure
+
+        override fun hashCode(): Int = failure.hashCode()
+
+        override fun toString(): String = "CheckFailed(failure=$failure)"
+    }
 
     public companion object {
         /**
@@ -59,7 +77,7 @@ public sealed interface UpdateUiModel {
             return when (action) {
                 is UpdateAction.BlockUntilCheckSucceeds -> CheckFailed(action.failure)
                 UpdateAction.InstallDownloaded -> ReadyToInstall
-                is UpdateAction.StartPlay -> if (action.type == PlayUpdateType.FLEXIBLE) Optional(action) else Hidden
+                is UpdateAction.StartPlay -> if (action.type == PlayUpdateType.Flexible) Optional(action) else Hidden
                 // 강제가 아닌데 차단 동작이 들어오는 것은 결정표를 거치지 않은 결과다 — 안전한 쪽(차단)으로 그린다
                 is UpdateAction.BlockUntilStoreUpdate -> Blocking(action.required, action)
                 UpdateAction.ResumePlayImmediate, UpdateAction.None -> Hidden

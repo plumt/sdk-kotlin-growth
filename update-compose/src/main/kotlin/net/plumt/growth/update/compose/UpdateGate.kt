@@ -24,22 +24,38 @@ public object UpdateGateTags {
     public const val BLOCKING_CONFIRM: String = "growth_update_blocking_confirm"
 }
 
-/** 다이얼로그 슬롯이 받는 값. 교체 구현은 이 값으로 자기 UI 를 그린다. */
-public data class UpdateDialogSpec(
-    val title: String,
-    val message: String,
-    val confirmLabel: String,
-    val dismissLabel: String,
-    val onConfirm: () -> Unit,
-    val onDismiss: () -> Unit,
+/**
+ * 다이얼로그 슬롯이 받는 값. 교체 구현은 이 값으로 자기 UI 를 그린다. 만드는 쪽은 [UpdateGate] 뿐이다.
+ *
+ * @property title 제목
+ * @property message 설명
+ * @property confirmLabel 확인 버튼 문구
+ * @property dismissLabel 거절 버튼 문구
+ * @property onConfirm 확인
+ * @property onDismiss 거절
+ */
+public class UpdateDialogSpec internal constructor(
+    public val title: String,
+    public val message: String,
+    public val confirmLabel: String,
+    public val dismissLabel: String,
+    public val onConfirm: () -> Unit,
+    public val onDismiss: () -> Unit,
 )
 
-/** 차단 화면 슬롯이 받는 값. 닫는 동작이 없다 — 업데이트(또는 다시 확인) 외의 탈출구를 만들지 않는다. */
-public data class BlockingSpec(
-    val title: String,
-    val message: String,
-    val confirmLabel: String,
-    val onConfirm: () -> Unit,
+/**
+ * 차단 화면 슬롯이 받는 값. 닫는 동작이 없다 — 업데이트(또는 다시 확인) 외의 탈출구를 만들지 않는다. 만드는 쪽은 [UpdateGate] 뿐이다.
+ *
+ * @property title 제목
+ * @property message 설명
+ * @property confirmLabel 확인 버튼 문구
+ * @property onConfirm 확인
+ */
+public class BlockingSpec internal constructor(
+    public val title: String,
+    public val message: String,
+    public val confirmLabel: String,
+    public val onConfirm: () -> Unit,
 )
 
 /**
@@ -50,7 +66,7 @@ public data class BlockingSpec(
  * - [UpdateUiModel.Optional]·[UpdateUiModel.ReadyToInstall] 이면 [content] 위에 [dialog] 슬롯을 띄운다
  * - [UpdateUiModel.Hidden] 이면 [content] 만 그린다
  *
- * 두 슬롯의 기본값은 Material 3 구현이고, 앱의 디자인 시스템으로 통째로 교체할 수 있다.
+ * 두 슬롯은 `null` 이면 Material 3 기본 구현이고, 앱의 디자인 시스템으로 통째로 교체할 수 있다.
  * 차단 화면은 시스템 뒤로 가기를 막지 않는다(앱이 닫히는 것은 업데이트 우회가 아니다).
  *
  * @param onConfirm 확인 — [UpdateUiModel.Optional] 에서는 업데이트 시작, [UpdateUiModel.Blocking] 에서는 그 `action` 실행(Play 흐름 또는 스토어 열기),
@@ -64,30 +80,41 @@ public fun UpdateGate(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     texts: UpdateTexts = UpdateTexts.default(),
-    dialog: @Composable (UpdateDialogSpec) -> Unit = { DefaultUpdateDialog(it) },
-    blocking: @Composable (BlockingSpec) -> Unit = { DefaultBlockingScreen(it, modifier) },
+    dialog: (@Composable (UpdateDialogSpec) -> Unit)? = null,
+    blocking: (@Composable (BlockingSpec) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     when (model) {
-        is UpdateUiModel.Blocking -> blocking(
+        is UpdateUiModel.Blocking -> BlockingSlot(blocking, modifier,
             BlockingSpec(texts.requiredTitle, texts.requiredMessage, texts.confirm, onConfirm),
         )
-        is UpdateUiModel.CheckFailed -> blocking(
+        is UpdateUiModel.CheckFailed -> BlockingSlot(blocking, modifier,
             BlockingSpec(texts.checkFailedTitle, texts.checkFailedMessage, texts.retry, onConfirm),
         )
         else -> {
             content()
             when (model) {
-                is UpdateUiModel.Optional -> dialog(
+                is UpdateUiModel.Optional -> DialogSlot(dialog,
                     UpdateDialogSpec(texts.optionalTitle, texts.optionalMessage, texts.confirm, texts.later, onConfirm, onDismiss),
                 )
-                UpdateUiModel.ReadyToInstall -> dialog(
+                UpdateUiModel.ReadyToInstall -> DialogSlot(dialog,
                     UpdateDialogSpec(texts.readyTitle, texts.readyMessage, texts.install, texts.later, onConfirm, onDismiss),
                 )
                 else -> Unit
             }
         }
     }
+}
+
+// 기본 슬롯을 기본 인자 람다로 두면 Compose 컴파일러가 공개 클래스(ComposableSingletons)를 만든다 — null 로 받아 여기서 고른다
+@Composable
+private fun DialogSlot(slot: (@Composable (UpdateDialogSpec) -> Unit)?, spec: UpdateDialogSpec) {
+    if (slot != null) slot(spec) else DefaultUpdateDialog(spec)
+}
+
+@Composable
+private fun BlockingSlot(slot: (@Composable (BlockingSpec) -> Unit)?, modifier: Modifier, spec: BlockingSpec) {
+    if (slot != null) slot(spec) else DefaultBlockingScreen(spec, modifier)
 }
 
 /** 기본 다이얼로그 — Material 3 `AlertDialog`. */

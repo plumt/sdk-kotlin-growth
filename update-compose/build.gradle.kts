@@ -30,6 +30,8 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        // 공개 인터페이스의 기본 구현을 Java 기본 메서드로만 낸다(DefaultImpls 없음)
+        jvmDefault.set(org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.NO_COMPATIBILITY)
     }
     explicitApi()
 }
@@ -43,11 +45,14 @@ dependencies {
     api(bom)
     api(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
+    // rememberLauncherForActivityResult — Play 업데이트 흐름을 Activity Result API 로 띄운다(회전·프로세스 종료 뒤에도 결과가 이어진다)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui.tooling.preview)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(bom)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

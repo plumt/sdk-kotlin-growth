@@ -1,47 +1,34 @@
+public final class net/plumt/growth/update/compose/AppUpdateState {
+	public static final field $stable I
+	public final fun check ()V
+	public final fun confirm ()V
+	public final fun dismiss ()V
+	public final fun getModel ()Lnet/plumt/growth/update/compose/UpdateUiModel;
+	public final fun getResult ()Lnet/plumt/growth/update/UpdateCheckResult;
+	public final fun getStoreOpenResult ()Lnet/plumt/growth/update/StoreOpenResult;
+	public final fun isChecking ()Z
+}
+
+public final class net/plumt/growth/update/compose/AppUpdateStateKt {
+	public static final fun rememberAppUpdateState (Lnet/plumt/growth/update/AppUpdater;Landroidx/compose/runtime/Composer;I)Lnet/plumt/growth/update/compose/AppUpdateState;
+}
+
 public final class net/plumt/growth/update/compose/BlockingSpec {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Lkotlin/jvm/functions/Function0;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lnet/plumt/growth/update/compose/BlockingSpec;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/compose/BlockingSpec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lnet/plumt/growth/update/compose/BlockingSpec;
-	public fun equals (Ljava/lang/Object;)Z
 	public final fun getConfirmLabel ()Ljava/lang/String;
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getOnConfirm ()Lkotlin/jvm/functions/Function0;
 	public final fun getTitle ()Ljava/lang/String;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class net/plumt/growth/update/compose/ComposableSingletons$UpdateGateKt {
-	public static final field INSTANCE Lnet/plumt/growth/update/compose/ComposableSingletons$UpdateGateKt;
-	public fun <init> ()V
-	public final fun getLambda$-1445247386$update_compose_release ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class net/plumt/growth/update/compose/UpdateDialogSpec {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Ljava/lang/String;
-	public final fun component5 ()Lkotlin/jvm/functions/Function0;
-	public final fun component6 ()Lkotlin/jvm/functions/Function0;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lnet/plumt/growth/update/compose/UpdateDialogSpec;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/compose/UpdateDialogSpec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lnet/plumt/growth/update/compose/UpdateDialogSpec;
-	public fun equals (Ljava/lang/Object;)Z
 	public final fun getConfirmLabel ()Ljava/lang/String;
 	public final fun getDismissLabel ()Ljava/lang/String;
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getOnConfirm ()Lkotlin/jvm/functions/Function0;
 	public final fun getOnDismiss ()Lkotlin/jvm/functions/Function0;
 	public final fun getTitle ()Ljava/lang/String;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 
 public final class net/plumt/growth/update/compose/UpdateGateKt {
@@ -62,21 +49,7 @@ public final class net/plumt/growth/update/compose/UpdateGateTags {
 public final class net/plumt/growth/update/compose/UpdateTexts {
 	public static final field $stable I
 	public static final field Companion Lnet/plumt/growth/update/compose/UpdateTexts$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component10 ()Ljava/lang/String;
-	public final fun component11 ()Ljava/lang/String;
-	public final fun component12 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Ljava/lang/String;
-	public final fun component5 ()Ljava/lang/String;
-	public final fun component6 ()Ljava/lang/String;
-	public final fun component7 ()Ljava/lang/String;
-	public final fun component8 ()Ljava/lang/String;
-	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/compose/UpdateTexts;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lnet/plumt/growth/update/compose/UpdateTexts;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCheckFailedMessage ()Ljava/lang/String;
 	public final fun getCheckFailedTitle ()Ljava/lang/String;
@@ -91,7 +64,26 @@ public final class net/plumt/growth/update/compose/UpdateTexts {
 	public final fun getRequiredTitle ()Ljava/lang/String;
 	public final fun getRetry ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/compose/UpdateTexts$Builder {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun build ()Lnet/plumt/growth/update/compose/UpdateTexts;
+	public final fun checkFailedMessage (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun checkFailedTitle (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun confirm (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun install (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun later (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun optionalMessage (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun optionalTitle (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun readyMessage (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun readyTitle (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun requiredMessage (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun requiredTitle (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
+	public final fun retry (Ljava/lang/String;)Lnet/plumt/growth/update/compose/UpdateTexts$Builder;
 }
 
 public final class net/plumt/growth/update/compose/UpdateTexts$Companion {
@@ -106,10 +98,6 @@ public abstract interface class net/plumt/growth/update/compose/UpdateUiModel {
 public final class net/plumt/growth/update/compose/UpdateUiModel$Blocking : net/plumt/growth/update/compose/UpdateUiModel {
 	public static final field $stable I
 	public fun <init> (Lnet/plumt/growth/update/ForceUpdateDecision$Required;Lnet/plumt/growth/update/UpdateAction;)V
-	public final fun component1 ()Lnet/plumt/growth/update/ForceUpdateDecision$Required;
-	public final fun component2 ()Lnet/plumt/growth/update/UpdateAction;
-	public final fun copy (Lnet/plumt/growth/update/ForceUpdateDecision$Required;Lnet/plumt/growth/update/UpdateAction;)Lnet/plumt/growth/update/compose/UpdateUiModel$Blocking;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/compose/UpdateUiModel$Blocking;Lnet/plumt/growth/update/ForceUpdateDecision$Required;Lnet/plumt/growth/update/UpdateAction;ILjava/lang/Object;)Lnet/plumt/growth/update/compose/UpdateUiModel$Blocking;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAction ()Lnet/plumt/growth/update/UpdateAction;
 	public final fun getOpensStore ()Z
@@ -121,9 +109,6 @@ public final class net/plumt/growth/update/compose/UpdateUiModel$Blocking : net/
 public final class net/plumt/growth/update/compose/UpdateUiModel$CheckFailed : net/plumt/growth/update/compose/UpdateUiModel {
 	public static final field $stable I
 	public fun <init> (Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;)V
-	public final fun component1 ()Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
-	public final fun copy (Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;)Lnet/plumt/growth/update/compose/UpdateUiModel$CheckFailed;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/compose/UpdateUiModel$CheckFailed;Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;ILjava/lang/Object;)Lnet/plumt/growth/update/compose/UpdateUiModel$CheckFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFailure ()Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
 	public fun hashCode ()I
@@ -145,9 +130,6 @@ public final class net/plumt/growth/update/compose/UpdateUiModel$Hidden : net/pl
 public final class net/plumt/growth/update/compose/UpdateUiModel$Optional : net/plumt/growth/update/compose/UpdateUiModel {
 	public static final field $stable I
 	public fun <init> (Lnet/plumt/growth/update/UpdateAction$StartPlay;)V
-	public final fun component1 ()Lnet/plumt/growth/update/UpdateAction$StartPlay;
-	public final fun copy (Lnet/plumt/growth/update/UpdateAction$StartPlay;)Lnet/plumt/growth/update/compose/UpdateUiModel$Optional;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/compose/UpdateUiModel$Optional;Lnet/plumt/growth/update/UpdateAction$StartPlay;ILjava/lang/Object;)Lnet/plumt/growth/update/compose/UpdateUiModel$Optional;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAction ()Lnet/plumt/growth/update/UpdateAction$StartPlay;
 	public fun hashCode ()I
