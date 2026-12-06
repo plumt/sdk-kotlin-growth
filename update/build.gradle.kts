@@ -73,3 +73,21 @@ kover {
         }
     }
 }
+
+// DocsConsistencyTest·ApiRulesTest 가 읽는 문서·버전·공개 API 덤프를 test 입력으로 선언한다 — 바뀌면 캐시된 결과를 쓰지 않는다
+tasks.withType<Test>().configureEach {
+    inputs.files(
+        rootProject.file("README.md"),
+        rootProject.file("CHANGELOG.md"),
+        rootProject.file("ERRORS.md"),
+        rootProject.file("review/gradle.properties"),
+        rootProject.file("update/gradle.properties"),
+        rootProject.file("update-compose/gradle.properties"),
+        rootProject.file("review/build.gradle.kts"),
+        rootProject.file("update/build.gradle.kts"),
+        rootProject.file("update-compose/build.gradle.kts"),
+        rootProject.file("review/api/review.api"),
+        rootProject.file("update/api/update.api"),
+        rootProject.file("update-compose/api/update-compose.api"),
+    ).withPropertyName("docsConsistencyInputs").withPathSensitivity(PathSensitivity.RELATIVE)
+}

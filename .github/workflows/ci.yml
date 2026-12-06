@@ -15,5 +15,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      # build 가 apiCheck 를 포함한다 — 공개 API 가 .api 와 다르면 실패한다
+      # build 가 apiCheck 를 포함한다 — 공개 API 가 .api 와 다르면 실패한다.
+      # :sample:check 의 verifyReleaseKept 도 돈다 — R8 전체 모드 release 에서 SDK 구현·Play 코드가 남았는지(기기 불필요)
       - run: ./gradlew build
