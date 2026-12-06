@@ -16,7 +16,6 @@ import net.plumt.growth.update.PlayUpdateResult
 import net.plumt.growth.update.PlayUpdateStrategy
 import net.plumt.growth.update.PlayUpdateType
 import net.plumt.growth.update.UpdateAction
-import net.plumt.growth.update.UpdateActionResolver
 import net.plumt.growth.update.UpdateCheckResult
 import net.plumt.growth.update.UpdateException
 
@@ -45,22 +44,30 @@ internal class DefaultAppUpdater(
         return UpdateCheckResult(decision, play, UpdateActionResolver.resolve(decision, play, strategy, onCheckFailure))
     }
 
-    override suspend fun start(activity: Activity, action: UpdateAction): PlayUpdateResult = when (action) {
-        is UpdateAction.StartPlay -> playClient.start(activity, action.type)
-        UpdateAction.ResumePlayImmediate -> playClient.start(activity, PlayUpdateType.IMMEDIATE)
-        UpdateAction.InstallDownloaded -> playClient.completeFlexibleUpdate()
-        else -> throw notPlay(action)
+    override suspend fun start(activity: Activity, action: UpdateAction): PlayUpdateResult {
+        requirePlayAction(action)
+        return when (action) {
+            is UpdateAction.StartPlay -> playClient.start(activity, action.type)
+            UpdateAction.ResumePlayImmediate -> playClient.start(activity, PlayUpdateType.Immediate)
+            else -> playClient.completeFlexibleUpdate()
+        }
     }
 
-    override suspend fun start(launcher: ActivityResultLauncher<IntentSenderRequest>, action: UpdateAction): PlayUpdateResult =
-        when (action) {
+    override suspend fun start(launcher: ActivityResultLauncher<IntentSenderRequest>, action: UpdateAction): PlayUpdateResult {
+        requirePlayAction(action)
+        return when (action) {
             is UpdateAction.StartPlay -> playClient.start(launcher, action.type)
-            UpdateAction.ResumePlayImmediate -> playClient.start(launcher, PlayUpdateType.IMMEDIATE)
-            UpdateAction.InstallDownloaded -> playClient.completeFlexibleUpdate()
-            else -> throw notPlay(action)
+            UpdateAction.ResumePlayImmediate -> playClient.start(launcher, PlayUpdateType.Immediate)
+            else -> playClient.completeFlexibleUpdate()
         }
-
-    private fun notPlay(action: UpdateAction) = IllegalArgumentException("Play 로 처리하는 동작이 아닙니다. 받은 값: $action")
+    }
 
     override fun installStates(): Flow<PlayInstallState> = playClient.installStates()
+}
+
+/** Play 로 처리하는 동작([UpdateAction.StartPlay]·[UpdateAction.ResumePlayImmediate]·[UpdateAction.InstallDownloaded])만 통과시킨다. */
+internal fun requirePlayAction(action: UpdateAction) {
+    require(
+        action is UpdateAction.StartPlay || action == UpdateAction.ResumePlayImmediate || action == UpdateAction.InstallDownloaded,
+    ) { "Play 로 처리하는 동작이 아닙니다. 받은 값: $action" }
 }

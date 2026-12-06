@@ -30,13 +30,15 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        // 공개 인터페이스의 기본 구현(콜백 오버로드 등)을 Java 기본 메서드로만 낸다(DefaultImpls 없음) — 인터페이스에 함수를 더해도 구현체가 깨지지 않는다
+        jvmDefault.set(org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.NO_COMPATIBILITY)
     }
     // 가시성을 적지 않은 선언은 컴파일 오류 — 공개 API 는 의도한 것만 연다
     explicitApi()
 }
 
 dependencies {
-    // Flow 를 공개 API 로 노출하므로 coroutines-core 는 api 다. Play 타입은 테스트용 진입점 하나를 빼고 드러내지 않는다
+    // Flow 를 공개 API 로 노출하므로 coroutines-core 는 api 다. Play 타입은 공개 API 에 드러내지 않는다
     implementation(libs.play.app.update)
     // Activity Result 런처(ActivityResultLauncher·IntentSenderRequest)를 받는 시작 경로가 공개 API 라 api 다
     api(libs.androidx.activity)

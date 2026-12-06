@@ -1,5 +1,8 @@
 package net.plumt.growth.update
 
+import net.plumt.growth.update.internal.DefaultPlayUpdateClient
+import net.plumt.growth.update.internal.UpdateActionResolver
+
 import android.app.Activity
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
@@ -31,7 +34,7 @@ class ReviewRegressionTest {
     @Test
     fun `H2 권장 버전 키가 비어 있어도 최소 버전 강제는 살아 있다`() = runBlocking {
         val source = MinimumVersionSource { VersionRequirement(minimumVersionName = "1.1.0", recommendedVersionName = "") }
-        val d = ForceUpdateChecker.create(source, InstalledVersion("1.0.0", 1)).check()
+        val d = forceChecker(source, InstalledVersion("1.0.0", 1)).check()
         assertTrue("받은 값: $d", d is ForceUpdateDecision.Required)
     }
 
@@ -68,19 +71,19 @@ class ReviewRegressionTest {
         val zzb = AppUpdateInfo::class.java.methods.first { it.name == "zzb" && java.lang.reflect.Modifier.isStatic(it.modifiers) }
         // DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS(3) 이면서 어떤 방식도 허용되지 않는 정보
         val inProgress = zzb.invoke(null, context.packageName, 77, 3, 0, null, 0, 0L, 0L, 0L, 0L, pi, pi, pi, pi, emptyMap<Any, Any>()) as AppUpdateInfo
-        val client = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val client = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun getAppUpdateInfo() = Tasks.forResult(inProgress)
             override fun startUpdateFlow(info: AppUpdateInfo, activity: Activity, options: AppUpdateOptions) =
                 Tasks.forResult(Activity.RESULT_OK)
         })
-        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.IMMEDIATE) })
+        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.Immediate) })
     }
 
     // ---- H2: 실패 정책 ----
 
-    private val offline = ForceUpdateDecision.CheckFailed(UpdateException("오프라인"), CheckFailureReason.SOURCE_UNAVAILABLE)
-    private val badValue = ForceUpdateDecision.CheckFailed(UpdateException("v2"), CheckFailureReason.INVALID_REQUIREMENT)
-    private val badInstalled = ForceUpdateDecision.CheckFailed(UpdateException("dev"), CheckFailureReason.INVALID_INSTALLED_VERSION)
+    private val offline = ForceUpdateDecision.CheckFailed(UpdateException("오프라인"), CheckFailureReason.SourceUnavailable)
+    private val badValue = ForceUpdateDecision.CheckFailed(UpdateException("v2"), CheckFailureReason.InvalidRequirement)
+    private val badInstalled = ForceUpdateDecision.CheckFailed(UpdateException("dev"), CheckFailureReason.InvalidInstalledVersion)
     private val available = PlayUpdateAvailability.Available(2, 0, null, flexibleAllowed = true, immediateAllowed = true)
 
     @Test
@@ -109,21 +112,21 @@ class ReviewRegressionTest {
             assertTrue(!r.isUpdateRequired)
         }
         // 막지 않는 실패와 기본 정책은 기존 fail-open
-        assertEquals(UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE), UpdateActionResolver.resolve(offline, available, onCheckFailure = CheckFailurePolicy.FAIL_CLOSED_ON_INVALID_VALUE))
-        assertEquals(UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE), UpdateActionResolver.resolve(badValue, available))
+        assertEquals(UpdateAction.StartPlay(PlayUpdateType.Flexible), UpdateActionResolver.resolve(offline, available, onCheckFailure = CheckFailurePolicy.FAIL_CLOSED_ON_INVALID_VALUE))
+        assertEquals(UpdateAction.StartPlay(PlayUpdateType.Flexible), UpdateActionResolver.resolve(badValue, available))
         assertTrue(!UpdateCheckResult(offline, available, UpdateAction.None).isBlocking)
     }
 
     @Test
     fun `H2 AppUpdater 에 넘긴 실패 정책을 결정표에 쓴다`() {
         fake.setUpdateAvailable(11)
-        val u = AppUpdater.create(
-            context, MinimumVersionSource { VersionRequirement(minimumVersionName = "v2") }, PlayUpdateClient.create(fake),
+        val u = appUpdater(
+            context, MinimumVersionSource { VersionRequirement(minimumVersionName = "v2") }, DefaultPlayUpdateClient(fake),
             installed = InstalledVersion("1.0.0", 1), onCheckFailure = CheckFailurePolicy.FAIL_CLOSED_ON_INVALID_VALUE,
         )
         val r = runWithLooper { u.check() }
         assertTrue("받은 값: ${r.action}", r.action is UpdateAction.BlockUntilCheckSucceeds)
-        assertEquals(CheckFailureReason.INVALID_REQUIREMENT, (r.force as ForceUpdateDecision.CheckFailed).reason)
+        assertEquals(CheckFailureReason.InvalidRequirement, (r.force as ForceUpdateDecision.CheckFailed).reason)
         assertThrows(IllegalArgumentException::class.java) { runWithLooper { u.start(activity, r.action) } }
     }
 
@@ -132,14 +135,14 @@ class ReviewRegressionTest {
     @Test
     fun `H3 AppUpdater 는 설치 버전 이름을 해석하지 못하면 생성 시 IllegalArgumentException`() {
         val e = assertThrows(IllegalArgumentException::class.java) {
-            AppUpdater.create(context, MinimumVersionSource { VersionRequirement.NONE }, PlayUpdateClient.create(fake), installed = InstalledVersion("nightly", 1))
+            appUpdater(context, MinimumVersionSource { VersionRequirement.NONE }, DefaultPlayUpdateClient(fake), installed = InstalledVersion("nightly", 1))
         }
         assertTrue(e.message!!.contains("nightly"))
         // 출처가 없으면 이름을 쓰지 않으니 검사하지 않는다
-        AppUpdater.create(context, null, PlayUpdateClient.create(fake), installed = InstalledVersion("nightly", 1))
+        appUpdater(context, null, DefaultPlayUpdateClient(fake), installed = InstalledVersion("nightly", 1))
         // 규칙을 바꾸면 통과한다
-        AppUpdater.create(
-            context, MinimumVersionSource { VersionRequirement.NONE }, PlayUpdateClient.create(fake),
+        appUpdater(
+            context, MinimumVersionSource { VersionRequirement.NONE }, DefaultPlayUpdateClient(fake),
             installed = InstalledVersion("nightly", 1), versionNameParser = { SemanticVersion.parse("0") },
         )
     }
@@ -147,8 +150,8 @@ class ReviewRegressionTest {
     @Test
     fun `H3 AppUpdater 기본 규칙으로 접미사 빌드가 막히지 않는다`() {
         fake.setUpdateNotAvailable()
-        val u = AppUpdater.create(
-            context, MinimumVersionSource { VersionRequirement(minimumVersionName = "1.4.0") }, PlayUpdateClient.create(fake),
+        val u = appUpdater(
+            context, MinimumVersionSource { VersionRequirement(minimumVersionName = "1.4.0") }, DefaultPlayUpdateClient(fake),
             installed = InstalledVersion("1.4.0-prod", 40),
         )
         val r = runWithLooper { u.check() }
@@ -168,7 +171,7 @@ class ReviewRegressionTest {
             android.content.ComponentName(PlayStoreLink.PLAY_STORE_PACKAGE, "Store"),
             android.content.IntentFilter(android.content.Intent.ACTION_VIEW).apply { addDataScheme("market"); addCategory(android.content.Intent.CATEGORY_DEFAULT) },
         )
-        PlayStoreLink.open(context)
+        assertEquals(StoreOpenResult.OpenedStoreApp, PlayStoreLink.open(context))
         val started = shadowApp.nextStartedActivity
         assertEquals("market://details?id=${context.packageName}", started.dataString)
         assertEquals(PlayStoreLink.PLAY_STORE_PACKAGE, started.`package`)
@@ -185,15 +188,15 @@ class ReviewRegressionTest {
             browser,
             android.content.IntentFilter(android.content.Intent.ACTION_VIEW).apply { addDataScheme("https"); addCategory(android.content.Intent.CATEGORY_DEFAULT) },
         )
-        PlayStoreLink.open(context)
+        assertEquals(StoreOpenResult.OpenedWeb, PlayStoreLink.open(context))
         assertEquals("https://play.google.com/store/apps/details?id=${context.packageName}", shadowApp.nextStartedActivity.dataString)
     }
 
     @Test
     fun `M2 둘 다 없으면 크래시 대신 UpdateException 이고 원인을 보존한다`() {
         org.robolectric.Shadows.shadowOf(context).checkActivities(true)
-        val e = assertThrows(UpdateException::class.java) { PlayStoreLink.open(context) }
-        assertTrue(e.cause is android.content.ActivityNotFoundException)
+        val r = PlayStoreLink.open(context) as StoreOpenResult.NoHandler
+        assertTrue(r.cause.cause is android.content.ActivityNotFoundException)
     }
 
     // ---- M3: refresh ----
@@ -206,11 +209,11 @@ class ReviewRegressionTest {
     @Test
     fun `M3 refresh 는 원격 출처를 다시 부르지 않고 Play 상태만 다시 본다`() {
         val source = CountingSource(VersionRequirement(minimumVersionName = "2.0"))
-        val u = AppUpdater.create(context, source, PlayUpdateClient.create(fake), installed = InstalledVersion("1.0", 1))
+        val u = appUpdater(context, source, DefaultPlayUpdateClient(fake), installed = InstalledVersion("1.0", 1))
         fake.setUpdateAvailable(11, com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE)
         assertTrue(runWithLooper { u.check() }.action is UpdateAction.BlockUntilStoreUpdate)
         // 백그라운드에서 유연 업데이트가 끝까지 내려받아졌다
-        runWithLooper { u.start(activity, UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)) }
+        runWithLooper { u.start(activity, UpdateAction.StartPlay(PlayUpdateType.Flexible)) }
         fake.userAcceptsUpdate(); fake.downloadStarts(); fake.downloadCompletes()
         val again = runWithLooper { u.refresh() }
         assertEquals(1, source.calls)
@@ -222,7 +225,7 @@ class ReviewRegressionTest {
     fun `M3 check 전에 refresh 를 부르면 check 와 같다`() {
         val source = CountingSource(VersionRequirement.NONE)
         fake.setUpdateNotAvailable()
-        val u = AppUpdater.create(context, source, PlayUpdateClient.create(fake), installed = InstalledVersion("1.0", 1))
+        val u = appUpdater(context, source, DefaultPlayUpdateClient(fake), installed = InstalledVersion("1.0", 1))
         assertEquals(UpdateAction.None, runWithLooper { u.refresh() }.action)
         assertEquals(1, source.calls)
         runWithLooper { u.refresh() }
@@ -242,12 +245,12 @@ class ReviewRegressionTest {
 
     @Test
     fun `M4 Play 조회가 끝나지 않으면 시간 제한 뒤 Failed 로 접고 강제 판정은 차단으로 간다`() = kotlinx.coroutines.test.runTest {
-        val u = AppUpdater.create(
+        val u = appUpdater(
             context, MinimumVersionSource { VersionRequirement(minimumVersionCode = 5) }, HangingPlay(),
             installed = InstalledVersion("1.0", 1),
         )
         val r = u.check()
-        assertEquals(AppUpdater.DEFAULT_PLAY_TIMEOUT_MILLIS, testScheduler.currentTime)
+        assertEquals(AppUpdaterConfig.DEFAULT_PLAY_TIMEOUT_MILLIS, testScheduler.currentTime)
         val failed = r.play as PlayUpdateAvailability.Failed
         assertTrue(failed.cause.message!!.contains("5000"))
         assertTrue(r.action is UpdateAction.BlockUntilStoreUpdate)
@@ -255,12 +258,12 @@ class ReviewRegressionTest {
 
     @Test
     fun `M4 시간 제한은 바꿀 수 있고 0 이하는 IllegalArgumentException`() = kotlinx.coroutines.test.runTest {
-        val u = AppUpdater.create(context, null, HangingPlay(), installed = InstalledVersion("1.0", 1), playTimeoutMillis = 250)
+        val u = appUpdater(context, null, HangingPlay(), installed = InstalledVersion("1.0", 1), playTimeoutMillis = 250)
         assertTrue(u.refresh().play is PlayUpdateAvailability.Failed)
         assertEquals(250L, testScheduler.currentTime)
         listOf(0L, -1L).forEach { bad ->
             val e = assertThrows(IllegalArgumentException::class.java) {
-                AppUpdater.create(context, null, HangingPlay(), installed = InstalledVersion("1.0", 1), playTimeoutMillis = bad)
+                appUpdater(context, null, HangingPlay(), installed = InstalledVersion("1.0", 1), playTimeoutMillis = bad)
             }
             assertTrue(e.message!!.contains("$bad"))
         }
@@ -281,23 +284,23 @@ class ReviewRegressionTest {
     @Test
     fun `M5 런처 경로는 흐름을 띄우고 Launched 를 돌려준다`() {
         fake.setUpdateAvailable(11)
-        val client = PlayUpdateClient.create(fake)
-        assertEquals(PlayUpdateResult.Launched, runWithLooper { client.start(launcher, PlayUpdateType.IMMEDIATE) })
+        val client = DefaultPlayUpdateClient(fake)
+        assertEquals(PlayUpdateResult.Launched, runWithLooper { client.start(launcher, PlayUpdateType.Immediate) })
         assertTrue(fake.isImmediateFlowVisible)
-        val u = AppUpdater.create(context, null, client, installed = InstalledVersion("1.0", 1))
+        val u = appUpdater(context, null, client, installed = InstalledVersion("1.0", 1))
         fake.setUpdateAvailable(11)
-        assertEquals(PlayUpdateResult.Launched, runWithLooper { u.start(launcher, UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)) })
+        assertEquals(PlayUpdateResult.Launched, runWithLooper { u.start(launcher, UpdateAction.StartPlay(PlayUpdateType.Flexible)) })
     }
 
     @Test
     fun `M5 런처 경로도 허용되지 않는 방식이면 Failed, 재개는 검사하지 않는다`() {
         fake.setUpdateAvailable(11, com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE)
-        val r = runWithLooper { PlayUpdateClient.create(fake).start(launcher, PlayUpdateType.IMMEDIATE) }
-        assertTrue(r is PlayUpdateResult.Failed && r.cause.message!!.contains("IMMEDIATE"))
+        val r = runWithLooper { DefaultPlayUpdateClient(fake).start(launcher, PlayUpdateType.Immediate) }
+        assertTrue(r is PlayUpdateResult.Failed && r.cause.message!!.contains("Immediate"))
 
         val inProgress = inProgressInfo()
         var launched = false
-        val client = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val client = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun getAppUpdateInfo() = Tasks.forResult(inProgress)
             override fun startUpdateFlowForResult(
                 info: AppUpdateInfo,
@@ -305,7 +308,7 @@ class ReviewRegressionTest {
                 options: AppUpdateOptions,
             ): Boolean { launched = true; return true }
         })
-        val u = AppUpdater.create(context, null, client, installed = InstalledVersion("1.0", 1))
+        val u = appUpdater(context, null, client, installed = InstalledVersion("1.0", 1))
         assertEquals(PlayUpdateResult.Launched, runWithLooper { u.start(launcher, UpdateAction.ResumePlayImmediate) })
         assertTrue(launched)
     }
@@ -313,22 +316,22 @@ class ReviewRegressionTest {
     @Test
     fun `M5 Play 가 흐름을 띄우지 않으면 Failed`() {
         fake.setUpdateAvailable(11)
-        val client = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val client = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun startUpdateFlowForResult(
                 info: AppUpdateInfo,
                 l: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>,
                 options: AppUpdateOptions,
             ): Boolean = false
         })
-        val r = runWithLooper { client.start(launcher, PlayUpdateType.FLEXIBLE) }
-        assertTrue(r is PlayUpdateResult.Failed && r.cause.message!!.contains("FLEXIBLE"))
+        val r = runWithLooper { client.start(launcher, PlayUpdateType.Flexible) }
+        assertTrue(r is PlayUpdateResult.Failed && r.cause.message!!.contains("Flexible"))
     }
 
     @Test
     fun `M5 런처 경로의 설치와 Play 가 아닌 동작`() {
         fake.setUpdateAvailable(11)
-        val u = AppUpdater.create(context, null, PlayUpdateClient.create(fake), installed = InstalledVersion("1.0", 1))
-        runWithLooper { u.start(activity, UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)) }
+        val u = appUpdater(context, null, DefaultPlayUpdateClient(fake), installed = InstalledVersion("1.0", 1))
+        runWithLooper { u.start(activity, UpdateAction.StartPlay(PlayUpdateType.Flexible)) }
         fake.userAcceptsUpdate(); fake.downloadStarts(); fake.downloadCompletes()
         assertEquals(PlayUpdateResult.Accepted, runWithLooper { u.start(launcher, UpdateAction.InstallDownloaded) })
         val required = ForceUpdateDecision.Required(InstalledVersion("1.0", 1), "2.0", null)
@@ -340,7 +343,7 @@ class ReviewRegressionTest {
 
     @Test
     fun `M5 런처 경로를 구현하지 않은 클라이언트는 Failed`() {
-        val r = runBlocking { HangingPlay().start(launcher, PlayUpdateType.FLEXIBLE) }
+        val r = runBlocking { HangingPlay().start(launcher, PlayUpdateType.Flexible) }
         assertTrue(r is PlayUpdateResult.Failed)
     }
 
@@ -367,10 +370,10 @@ class ReviewRegressionTest {
         val state = com.google.android.play.core.install.InstallState.zza(
             com.google.android.play.core.install.model.InstallStatus.REQUIRES_UI_INTENT, 0L, 0L, 0, context.packageName,
         )
-        val client = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val client = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun registerListener(listener: com.google.android.play.core.install.InstallStateUpdatedListener) = listener.onStateUpdate(state)
         })
         val first = runBlocking { client.installStates().first() }
-        assertEquals(PlayInstallStatus.REQUIRES_UI_INTENT, first.status)
+        assertEquals(PlayInstallStatus.RequiresUiIntent, first.status)
     }
 }

@@ -75,7 +75,7 @@ class FuzzTest {
             val belowMin = (req.minimumVersionName?.let { SemanticVersion.parse(installed.versionName) < SemanticVersion.parse(it) } ?: false) ||
                 (req.minimumVersionCode?.let { installed.versionCode < it } ?: false)
             assertEquals(belowMin, d is ForceUpdateDecision.Required)
-            assertEquals(d, ForceUpdateChecker.create({ req }, installed).check())
+            assertEquals(d, forceChecker({ req }, installed).check())
             // 추가 확인: 단조성 — 설치 코드를 올리면 Required 에서 벗어날 수만 있다
         }
     }

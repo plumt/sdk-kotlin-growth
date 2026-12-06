@@ -1,32 +1,57 @@
 public abstract interface class net/plumt/growth/update/AppUpdater {
 	public static final field Companion Lnet/plumt/growth/update/AppUpdater$Companion;
-	public static final field DEFAULT_PLAY_TIMEOUT_MILLIS J
 	public abstract fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun check (Lnet/plumt/growth/update/UpdateCallback;)Lnet/plumt/growth/update/UpdateCallHandle;
 	public static fun create (Landroid/content/Context;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;Lnet/plumt/growth/update/CheckFailurePolicy;)Lnet/plumt/growth/update/AppUpdater;
-	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;Lnet/plumt/growth/update/CheckFailurePolicy;J)Lnet/plumt/growth/update/AppUpdater;
+	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/AppUpdaterConfig;)Lnet/plumt/growth/update/AppUpdater;
 	public abstract fun installStates ()Lkotlinx/coroutines/flow/Flow;
 	public abstract fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun refresh (Lnet/plumt/growth/update/UpdateCallback;)Lnet/plumt/growth/update/UpdateCallHandle;
 	public abstract fun start (Landroid/app/Activity;Lnet/plumt/growth/update/UpdateAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Landroid/app/Activity;Lnet/plumt/growth/update/UpdateAction;Lnet/plumt/growth/update/UpdateCallback;)Lnet/plumt/growth/update/UpdateCallHandle;
 	public abstract fun start (Landroidx/activity/result/ActivityResultLauncher;Lnet/plumt/growth/update/UpdateAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Landroidx/activity/result/ActivityResultLauncher;Lnet/plumt/growth/update/UpdateAction;Lnet/plumt/growth/update/UpdateCallback;)Lnet/plumt/growth/update/UpdateCallHandle;
 }
 
 public final class net/plumt/growth/update/AppUpdater$Companion {
-	public static final field DEFAULT_PLAY_TIMEOUT_MILLIS J
 	public final fun create (Landroid/content/Context;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;Lnet/plumt/growth/update/CheckFailurePolicy;)Lnet/plumt/growth/update/AppUpdater;
-	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;Lnet/plumt/growth/update/CheckFailurePolicy;J)Lnet/plumt/growth/update/AppUpdater;
-	public static synthetic fun create$default (Lnet/plumt/growth/update/AppUpdater$Companion;Landroid/content/Context;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;Lnet/plumt/growth/update/CheckFailurePolicy;JILjava/lang/Object;)Lnet/plumt/growth/update/AppUpdater;
+	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/AppUpdaterConfig;)Lnet/plumt/growth/update/AppUpdater;
+	public static synthetic fun create$default (Lnet/plumt/growth/update/AppUpdater$Companion;Landroid/content/Context;Lnet/plumt/growth/update/AppUpdaterConfig;ILjava/lang/Object;)Lnet/plumt/growth/update/AppUpdater;
+}
+
+public final class net/plumt/growth/update/AppUpdaterConfig {
+	public static final field Companion Lnet/plumt/growth/update/AppUpdaterConfig$Companion;
+	public static final field DEFAULT Lnet/plumt/growth/update/AppUpdaterConfig;
+	public static final field DEFAULT_PLAY_TIMEOUT_MILLIS J
+	public synthetic fun <init> (Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/PlayUpdateClient;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;Lnet/plumt/growth/update/CheckFailurePolicy;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstalled ()Lnet/plumt/growth/update/InstalledVersion;
+	public final fun getMinimumVersionSource ()Lnet/plumt/growth/update/MinimumVersionSource;
+	public final fun getOnCheckFailure ()Lnet/plumt/growth/update/CheckFailurePolicy;
+	public final fun getPlayClient ()Lnet/plumt/growth/update/PlayUpdateClient;
+	public final fun getPlayTimeoutMillis ()J
+	public final fun getSourceTimeoutMillis ()J
+	public final fun getStrategy ()Lnet/plumt/growth/update/PlayUpdateStrategy;
+	public final fun getVersionNameParser ()Lnet/plumt/growth/update/VersionNameParser;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/AppUpdaterConfig$Builder {
+	public fun <init> ()V
+	public final fun build ()Lnet/plumt/growth/update/AppUpdaterConfig;
+	public final fun installed (Lnet/plumt/growth/update/InstalledVersion;)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun minimumVersionSource (Lnet/plumt/growth/update/MinimumVersionSource;)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun onCheckFailure (Lnet/plumt/growth/update/CheckFailurePolicy;)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun playClient (Lnet/plumt/growth/update/PlayUpdateClient;)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun playTimeoutMillis (J)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun sourceTimeoutMillis (J)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun strategy (Lnet/plumt/growth/update/PlayUpdateStrategy;)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+	public final fun versionNameParser (Lnet/plumt/growth/update/VersionNameParser;)Lnet/plumt/growth/update/AppUpdaterConfig$Builder;
+}
+
+public final class net/plumt/growth/update/AppUpdaterConfig$Companion {
 }
 
 public abstract interface class net/plumt/growth/update/CheckFailurePolicy {
@@ -40,55 +65,125 @@ public abstract interface class net/plumt/growth/update/CheckFailurePolicy {
 public final class net/plumt/growth/update/CheckFailurePolicy$Companion {
 }
 
-public final class net/plumt/growth/update/CheckFailureReason : java/lang/Enum {
-	public static final field INVALID_INSTALLED_VERSION Lnet/plumt/growth/update/CheckFailureReason;
-	public static final field INVALID_REQUIREMENT Lnet/plumt/growth/update/CheckFailureReason;
-	public static final field SOURCE_UNAVAILABLE Lnet/plumt/growth/update/CheckFailureReason;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lnet/plumt/growth/update/CheckFailureReason;
-	public static fun values ()[Lnet/plumt/growth/update/CheckFailureReason;
+public abstract interface class net/plumt/growth/update/CheckFailureReason {
 }
 
-public final class net/plumt/growth/update/DefaultPlayUpdateStrategy : net/plumt/growth/update/PlayUpdateStrategy {
-	public fun <init> ()V
-	public fun <init> (Lnet/plumt/growth/update/DefaultPlayUpdateStrategy$Config;)V
-	public synthetic fun <init> (Lnet/plumt/growth/update/DefaultPlayUpdateStrategy$Config;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun choose (Lnet/plumt/growth/update/PlayUpdateAvailability$Available;)Lnet/plumt/growth/update/PlayUpdateType;
-}
-
-public final class net/plumt/growth/update/DefaultPlayUpdateStrategy$Config {
-	public fun <init> ()V
-	public fun <init> (I)V
-	public fun <init> (ILjava/lang/Integer;)V
-	public fun <init> (ILjava/lang/Integer;I)V
-	public fun <init> (ILjava/lang/Integer;II)V
-	public synthetic fun <init> (ILjava/lang/Integer;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()I
-	public final fun component2 ()Ljava/lang/Integer;
-	public final fun component3 ()I
-	public final fun component4 ()I
-	public final fun copy (ILjava/lang/Integer;II)Lnet/plumt/growth/update/DefaultPlayUpdateStrategy$Config;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/DefaultPlayUpdateStrategy$Config;ILjava/lang/Integer;IIILjava/lang/Object;)Lnet/plumt/growth/update/DefaultPlayUpdateStrategy$Config;
+public final class net/plumt/growth/update/CheckFailureReason$InstalledVersionUnreadable : net/plumt/growth/update/CheckFailureReason {
+	public static final field INSTANCE Lnet/plumt/growth/update/CheckFailureReason$InstalledVersionUnreadable;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getFlexibleMinPriority ()I
-	public final fun getFlexibleMinStalenessDays ()I
-	public final fun getImmediateMinPriority ()I
-	public final fun getImmediateMinStalenessDays ()Ljava/lang/Integer;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/CheckFailureReason$InvalidInstalledVersion : net/plumt/growth/update/CheckFailureReason {
+	public static final field INSTANCE Lnet/plumt/growth/update/CheckFailureReason$InvalidInstalledVersion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/CheckFailureReason$InvalidRequirement : net/plumt/growth/update/CheckFailureReason {
+	public static final field INSTANCE Lnet/plumt/growth/update/CheckFailureReason$InvalidRequirement;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/CheckFailureReason$SourceTimeout : net/plumt/growth/update/CheckFailureReason {
+	public static final field INSTANCE Lnet/plumt/growth/update/CheckFailureReason$SourceTimeout;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/CheckFailureReason$SourceUnavailable : net/plumt/growth/update/CheckFailureReason {
+	public static final field INSTANCE Lnet/plumt/growth/update/CheckFailureReason$SourceUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/FakeAppUpdater : net/plumt/growth/update/AppUpdater {
+	public fun <init> ()V
+	public fun <init> (Lnet/plumt/growth/update/PlayUpdateStrategy;)V
+	public fun <init> (Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/CheckFailurePolicy;)V
+	public synthetic fun <init> (Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/CheckFailurePolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getForce ()Lnet/plumt/growth/update/FakeForceUpdateChecker;
+	public final fun getPlay ()Lnet/plumt/growth/update/FakePlayUpdateClient;
+	public fun installStates ()Lkotlinx/coroutines/flow/Flow;
+	public fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Landroid/app/Activity;Lnet/plumt/growth/update/UpdateAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Landroidx/activity/result/ActivityResultLauncher;Lnet/plumt/growth/update/UpdateAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class net/plumt/growth/update/FakeForceUpdateChecker : net/plumt/growth/update/ForceUpdateChecker {
+	public fun <init> ()V
+	public fun <init> (Lnet/plumt/growth/update/InstalledVersion;)V
+	public fun <init> (Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;)V
+	public synthetic fun <init> (Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getCheckCount ()I
+	public final fun getInstalled ()Lnet/plumt/growth/update/InstalledVersion;
+	public final fun getRequirement ()Lnet/plumt/growth/update/VersionRequirement;
+	public final fun getSourceFailure ()Ljava/lang/Throwable;
+	public final fun setInstalled (Lnet/plumt/growth/update/InstalledVersion;)V
+	public final fun setRequirement (Lnet/plumt/growth/update/VersionRequirement;)V
+	public final fun setSourceFailure (Ljava/lang/Throwable;)V
+}
+
+public final class net/plumt/growth/update/FakePlayUpdateClient : net/plumt/growth/update/PlayUpdateClient {
+	public fun <init> ()V
+	public fun availability (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun completeFlexibleUpdate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun emitInstallState (Lnet/plumt/growth/update/PlayInstallState;)V
+	public final fun getAvailability ()Lnet/plumt/growth/update/PlayUpdateAvailability;
+	public final fun getCompleteCount ()I
+	public final fun getNextCompleteResult ()Lnet/plumt/growth/update/PlayUpdateResult;
+	public final fun getNextStartResult ()Lnet/plumt/growth/update/PlayUpdateResult;
+	public final fun getStartedTypes ()Ljava/util/List;
+	public fun installStates ()Lkotlinx/coroutines/flow/Flow;
+	public final fun setAvailability (Lnet/plumt/growth/update/PlayUpdateAvailability;)V
+	public final fun setNextCompleteResult (Lnet/plumt/growth/update/PlayUpdateResult;)V
+	public final fun setNextStartResult (Lnet/plumt/growth/update/PlayUpdateResult;)V
+	public fun start (Landroid/app/Activity;Lnet/plumt/growth/update/PlayUpdateType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Landroidx/activity/result/ActivityResultLauncher;Lnet/plumt/growth/update/PlayUpdateType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class net/plumt/growth/update/ForceUpdateChecker {
 	public static final field Companion Lnet/plumt/growth/update/ForceUpdateChecker$Companion;
 	public abstract fun check (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun create (Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/InstalledVersion;)Lnet/plumt/growth/update/ForceUpdateChecker;
-	public static fun create (Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;)Lnet/plumt/growth/update/ForceUpdateChecker;
+	public fun check (Lnet/plumt/growth/update/UpdateCallback;)Lnet/plumt/growth/update/UpdateCallHandle;
+	public static fun create (Landroid/content/Context;Lnet/plumt/growth/update/ForceUpdateConfig;)Lnet/plumt/growth/update/ForceUpdateChecker;
 }
 
 public final class net/plumt/growth/update/ForceUpdateChecker$Companion {
-	public final fun create (Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/InstalledVersion;)Lnet/plumt/growth/update/ForceUpdateChecker;
-	public final fun create (Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;)Lnet/plumt/growth/update/ForceUpdateChecker;
-	public static synthetic fun create$default (Lnet/plumt/growth/update/ForceUpdateChecker$Companion;Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;ILjava/lang/Object;)Lnet/plumt/growth/update/ForceUpdateChecker;
+	public final fun create (Landroid/content/Context;Lnet/plumt/growth/update/ForceUpdateConfig;)Lnet/plumt/growth/update/ForceUpdateChecker;
+}
+
+public final class net/plumt/growth/update/ForceUpdateConfig {
+	public static final field Companion Lnet/plumt/growth/update/ForceUpdateConfig$Companion;
+	public static final field DEFAULT_SOURCE_TIMEOUT_MILLIS J
+	public synthetic fun <init> (Lnet/plumt/growth/update/MinimumVersionSource;Lnet/plumt/growth/update/InstalledVersion;Lnet/plumt/growth/update/VersionNameParser;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstalled ()Lnet/plumt/growth/update/InstalledVersion;
+	public final fun getSource ()Lnet/plumt/growth/update/MinimumVersionSource;
+	public final fun getSourceTimeoutMillis ()J
+	public final fun getVersionNameParser ()Lnet/plumt/growth/update/VersionNameParser;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/plumt/growth/update/ForceUpdateConfig$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/ForceUpdateConfig$Builder {
+	public fun <init> (Lnet/plumt/growth/update/MinimumVersionSource;)V
+	public final fun build ()Lnet/plumt/growth/update/ForceUpdateConfig;
+	public final fun installed (Lnet/plumt/growth/update/InstalledVersion;)Lnet/plumt/growth/update/ForceUpdateConfig$Builder;
+	public final fun sourceTimeoutMillis (J)Lnet/plumt/growth/update/ForceUpdateConfig$Builder;
+	public final fun versionNameParser (Lnet/plumt/growth/update/VersionNameParser;)Lnet/plumt/growth/update/ForceUpdateConfig$Builder;
+}
+
+public final class net/plumt/growth/update/ForceUpdateConfig$Companion {
 }
 
 public abstract interface class net/plumt/growth/update/ForceUpdateDecision {
@@ -96,10 +191,6 @@ public abstract interface class net/plumt/growth/update/ForceUpdateDecision {
 
 public final class net/plumt/growth/update/ForceUpdateDecision$CheckFailed : net/plumt/growth/update/ForceUpdateDecision {
 	public fun <init> (Lnet/plumt/growth/update/UpdateException;Lnet/plumt/growth/update/CheckFailureReason;)V
-	public final fun component1 ()Lnet/plumt/growth/update/UpdateException;
-	public final fun component2 ()Lnet/plumt/growth/update/CheckFailureReason;
-	public final fun copy (Lnet/plumt/growth/update/UpdateException;Lnet/plumt/growth/update/CheckFailureReason;)Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;Lnet/plumt/growth/update/UpdateException;Lnet/plumt/growth/update/CheckFailureReason;ILjava/lang/Object;)Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Lnet/plumt/growth/update/UpdateException;
 	public final fun getReason ()Lnet/plumt/growth/update/CheckFailureReason;
@@ -109,11 +200,6 @@ public final class net/plumt/growth/update/ForceUpdateDecision$CheckFailed : net
 
 public final class net/plumt/growth/update/ForceUpdateDecision$Recommended : net/plumt/growth/update/ForceUpdateDecision {
 	public fun <init> (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;)V
-	public final fun component1 ()Lnet/plumt/growth/update/InstalledVersion;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/Long;
-	public final fun copy (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;)Lnet/plumt/growth/update/ForceUpdateDecision$Recommended;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/ForceUpdateDecision$Recommended;Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lnet/plumt/growth/update/ForceUpdateDecision$Recommended;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInstalled ()Lnet/plumt/growth/update/InstalledVersion;
 	public final fun getRecommendedVersionCode ()Ljava/lang/Long;
@@ -124,15 +210,15 @@ public final class net/plumt/growth/update/ForceUpdateDecision$Recommended : net
 
 public final class net/plumt/growth/update/ForceUpdateDecision$Required : net/plumt/growth/update/ForceUpdateDecision {
 	public fun <init> (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;)V
-	public final fun component1 ()Lnet/plumt/growth/update/InstalledVersion;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/Long;
-	public final fun copy (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;)Lnet/plumt/growth/update/ForceUpdateDecision$Required;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/ForceUpdateDecision$Required;Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lnet/plumt/growth/update/ForceUpdateDecision$Required;
+	public fun <init> (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)V
+	public fun <init> (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInstalled ()Lnet/plumt/growth/update/InstalledVersion;
 	public final fun getMinimumVersionCode ()Ljava/lang/Long;
 	public final fun getMinimumVersionName ()Ljava/lang/String;
+	public final fun getRecommendedVersionCode ()Ljava/lang/Long;
+	public final fun getRecommendedVersionName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -145,22 +231,12 @@ public final class net/plumt/growth/update/ForceUpdateDecision$UpToDate : net/pl
 }
 
 public final class net/plumt/growth/update/InstalledVersion {
-	public static final field Companion Lnet/plumt/growth/update/InstalledVersion$Companion;
 	public fun <init> (Ljava/lang/String;J)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()J
-	public final fun copy (Ljava/lang/String;J)Lnet/plumt/growth/update/InstalledVersion;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/InstalledVersion;Ljava/lang/String;JILjava/lang/Object;)Lnet/plumt/growth/update/InstalledVersion;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getVersionCode ()J
 	public final fun getVersionName ()Ljava/lang/String;
 	public fun hashCode ()I
-	public static final fun of (Landroid/content/Context;)Lnet/plumt/growth/update/InstalledVersion;
 	public fun toString ()Ljava/lang/String;
-}
-
-public final class net/plumt/growth/update/InstalledVersion$Companion {
-	public final fun of (Landroid/content/Context;)Lnet/plumt/growth/update/InstalledVersion;
 }
 
 public abstract interface class net/plumt/growth/update/MinimumVersionSource {
@@ -168,14 +244,11 @@ public abstract interface class net/plumt/growth/update/MinimumVersionSource {
 }
 
 public final class net/plumt/growth/update/PlayInstallState {
+	public fun <init> (Lnet/plumt/growth/update/PlayInstallStatus;)V
+	public fun <init> (Lnet/plumt/growth/update/PlayInstallStatus;J)V
+	public fun <init> (Lnet/plumt/growth/update/PlayInstallStatus;JJ)V
 	public fun <init> (Lnet/plumt/growth/update/PlayInstallStatus;JJI)V
 	public synthetic fun <init> (Lnet/plumt/growth/update/PlayInstallStatus;JJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lnet/plumt/growth/update/PlayInstallStatus;
-	public final fun component2 ()J
-	public final fun component3 ()J
-	public final fun component4 ()I
-	public final fun copy (Lnet/plumt/growth/update/PlayInstallStatus;JJI)Lnet/plumt/growth/update/PlayInstallState;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/PlayInstallState;Lnet/plumt/growth/update/PlayInstallStatus;JJIILjava/lang/Object;)Lnet/plumt/growth/update/PlayInstallState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBytesDownloaded ()J
 	public final fun getErrorCode ()I
@@ -186,26 +259,78 @@ public final class net/plumt/growth/update/PlayInstallState {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class net/plumt/growth/update/PlayInstallStatus : java/lang/Enum {
-	public static final field CANCELED Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field DOWNLOADED Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field DOWNLOADING Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field FAILED Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field INSTALLED Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field INSTALLING Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field PENDING Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field REQUIRES_UI_INTENT Lnet/plumt/growth/update/PlayInstallStatus;
-	public static final field UNKNOWN Lnet/plumt/growth/update/PlayInstallStatus;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lnet/plumt/growth/update/PlayInstallStatus;
-	public static fun values ()[Lnet/plumt/growth/update/PlayInstallStatus;
+public abstract interface class net/plumt/growth/update/PlayInstallStatus {
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Canceled : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Canceled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Downloaded : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Downloaded;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Downloading : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Downloading;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Failed : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Installed : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Installed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Installing : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Installing;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Other : net/plumt/growth/update/PlayInstallStatus {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$Pending : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$Pending;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayInstallStatus$RequiresUiIntent : net/plumt/growth/update/PlayInstallStatus {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayInstallStatus$RequiresUiIntent;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class net/plumt/growth/update/PlayStoreLink {
 	public static final field INSTANCE Lnet/plumt/growth/update/PlayStoreLink;
 	public static final field PLAY_STORE_PACKAGE Ljava/lang/String;
 	public static final fun intent (Landroid/content/Context;)Landroid/content/Intent;
-	public static final fun open (Landroid/content/Context;)V
+	public static final fun open (Landroid/content/Context;)Lnet/plumt/growth/update/StoreOpenResult;
 	public static final fun webIntent (Landroid/content/Context;)Landroid/content/Intent;
 }
 
@@ -215,13 +340,6 @@ public abstract interface class net/plumt/growth/update/PlayUpdateAvailability {
 public final class net/plumt/growth/update/PlayUpdateAvailability$Available : net/plumt/growth/update/PlayUpdateAvailability {
 	public fun <init> (IILjava/lang/Integer;ZZ)V
 	public final fun allows (Lnet/plumt/growth/update/PlayUpdateType;)Z
-	public final fun component1 ()I
-	public final fun component2 ()I
-	public final fun component3 ()Ljava/lang/Integer;
-	public final fun component4 ()Z
-	public final fun component5 ()Z
-	public final fun copy (IILjava/lang/Integer;ZZ)Lnet/plumt/growth/update/PlayUpdateAvailability$Available;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/PlayUpdateAvailability$Available;IILjava/lang/Integer;ZZILjava/lang/Object;)Lnet/plumt/growth/update/PlayUpdateAvailability$Available;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAvailableVersionCode ()I
 	public final fun getFlexibleAllowed ()Z
@@ -248,9 +366,6 @@ public final class net/plumt/growth/update/PlayUpdateAvailability$Downloading : 
 
 public final class net/plumt/growth/update/PlayUpdateAvailability$Failed : net/plumt/growth/update/PlayUpdateAvailability {
 	public fun <init> (Lnet/plumt/growth/update/UpdateException;)V
-	public final fun component1 ()Lnet/plumt/growth/update/UpdateException;
-	public final fun copy (Lnet/plumt/growth/update/UpdateException;)Lnet/plumt/growth/update/PlayUpdateAvailability$Failed;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/PlayUpdateAvailability$Failed;Lnet/plumt/growth/update/UpdateException;ILjava/lang/Object;)Lnet/plumt/growth/update/PlayUpdateAvailability$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Lnet/plumt/growth/update/UpdateException;
 	public fun hashCode ()I
@@ -283,7 +398,6 @@ public abstract interface class net/plumt/growth/update/PlayUpdateClient {
 	public abstract fun availability (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun completeFlexibleUpdate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun create (Landroid/content/Context;)Lnet/plumt/growth/update/PlayUpdateClient;
-	public static fun create (Lcom/google/android/play/core/appupdate/AppUpdateManager;)Lnet/plumt/growth/update/PlayUpdateClient;
 	public abstract fun installStates ()Lkotlinx/coroutines/flow/Flow;
 	public abstract fun start (Landroid/app/Activity;Lnet/plumt/growth/update/PlayUpdateType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun start (Landroidx/activity/result/ActivityResultLauncher;Lnet/plumt/growth/update/PlayUpdateType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -291,11 +405,6 @@ public abstract interface class net/plumt/growth/update/PlayUpdateClient {
 
 public final class net/plumt/growth/update/PlayUpdateClient$Companion {
 	public final fun create (Landroid/content/Context;)Lnet/plumt/growth/update/PlayUpdateClient;
-	public final fun create (Lcom/google/android/play/core/appupdate/AppUpdateManager;)Lnet/plumt/growth/update/PlayUpdateClient;
-}
-
-public final class net/plumt/growth/update/PlayUpdateClient$DefaultImpls {
-	public static fun start (Lnet/plumt/growth/update/PlayUpdateClient;Landroidx/activity/result/ActivityResultLauncher;Lnet/plumt/growth/update/PlayUpdateType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class net/plumt/growth/update/PlayUpdateResult {
@@ -323,9 +432,6 @@ public final class net/plumt/growth/update/PlayUpdateResult$Companion {
 
 public final class net/plumt/growth/update/PlayUpdateResult$Failed : net/plumt/growth/update/PlayUpdateResult {
 	public fun <init> (Lnet/plumt/growth/update/UpdateException;)V
-	public final fun component1 ()Lnet/plumt/growth/update/UpdateException;
-	public final fun copy (Lnet/plumt/growth/update/UpdateException;)Lnet/plumt/growth/update/PlayUpdateResult$Failed;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/PlayUpdateResult$Failed;Lnet/plumt/growth/update/UpdateException;ILjava/lang/Object;)Lnet/plumt/growth/update/PlayUpdateResult$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Lnet/plumt/growth/update/UpdateException;
 	public fun hashCode ()I
@@ -340,15 +446,57 @@ public final class net/plumt/growth/update/PlayUpdateResult$Launched : net/plumt
 }
 
 public abstract interface class net/plumt/growth/update/PlayUpdateStrategy {
+	public static final field Companion Lnet/plumt/growth/update/PlayUpdateStrategy$Companion;
 	public abstract fun choose (Lnet/plumt/growth/update/PlayUpdateAvailability$Available;)Lnet/plumt/growth/update/PlayUpdateType;
+	public static fun defaultStrategy (Lnet/plumt/growth/update/PlayUpdateStrategyConfig;)Lnet/plumt/growth/update/PlayUpdateStrategy;
 }
 
-public final class net/plumt/growth/update/PlayUpdateType : java/lang/Enum {
-	public static final field FLEXIBLE Lnet/plumt/growth/update/PlayUpdateType;
-	public static final field IMMEDIATE Lnet/plumt/growth/update/PlayUpdateType;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lnet/plumt/growth/update/PlayUpdateType;
-	public static fun values ()[Lnet/plumt/growth/update/PlayUpdateType;
+public final class net/plumt/growth/update/PlayUpdateStrategy$Companion {
+	public final fun defaultStrategy (Lnet/plumt/growth/update/PlayUpdateStrategyConfig;)Lnet/plumt/growth/update/PlayUpdateStrategy;
+	public static synthetic fun defaultStrategy$default (Lnet/plumt/growth/update/PlayUpdateStrategy$Companion;Lnet/plumt/growth/update/PlayUpdateStrategyConfig;ILjava/lang/Object;)Lnet/plumt/growth/update/PlayUpdateStrategy;
+}
+
+public final class net/plumt/growth/update/PlayUpdateStrategyConfig {
+	public static final field Companion Lnet/plumt/growth/update/PlayUpdateStrategyConfig$Companion;
+	public static final field DEFAULT Lnet/plumt/growth/update/PlayUpdateStrategyConfig;
+	public synthetic fun <init> (ILjava/lang/Integer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlexibleMinPriority ()I
+	public final fun getFlexibleMinStalenessDays ()I
+	public final fun getImmediateMinPriority ()I
+	public final fun getImmediateMinStalenessDays ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/plumt/growth/update/PlayUpdateStrategyConfig$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayUpdateStrategyConfig$Builder {
+	public fun <init> ()V
+	public final fun build ()Lnet/plumt/growth/update/PlayUpdateStrategyConfig;
+	public final fun flexibleMinPriority (I)Lnet/plumt/growth/update/PlayUpdateStrategyConfig$Builder;
+	public final fun flexibleMinStalenessDays (I)Lnet/plumt/growth/update/PlayUpdateStrategyConfig$Builder;
+	public final fun immediateMinPriority (I)Lnet/plumt/growth/update/PlayUpdateStrategyConfig$Builder;
+	public final fun immediateMinStalenessDays (Ljava/lang/Integer;)Lnet/plumt/growth/update/PlayUpdateStrategyConfig$Builder;
+}
+
+public final class net/plumt/growth/update/PlayUpdateStrategyConfig$Companion {
+}
+
+public abstract interface class net/plumt/growth/update/PlayUpdateType {
+}
+
+public final class net/plumt/growth/update/PlayUpdateType$Flexible : net/plumt/growth/update/PlayUpdateType {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayUpdateType$Flexible;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/PlayUpdateType$Immediate : net/plumt/growth/update/PlayUpdateType {
+	public static final field INSTANCE Lnet/plumt/growth/update/PlayUpdateType$Immediate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class net/plumt/growth/update/SemanticVersion : java/lang/Comparable {
@@ -370,14 +518,35 @@ public final class net/plumt/growth/update/SemanticVersion$Companion {
 	public final fun parseOrNull (Ljava/lang/String;)Lnet/plumt/growth/update/SemanticVersion;
 }
 
+public abstract interface class net/plumt/growth/update/StoreOpenResult {
+}
+
+public final class net/plumt/growth/update/StoreOpenResult$NoHandler : net/plumt/growth/update/StoreOpenResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lnet/plumt/growth/update/UpdateException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/StoreOpenResult$OpenedStoreApp : net/plumt/growth/update/StoreOpenResult {
+	public static final field INSTANCE Lnet/plumt/growth/update/StoreOpenResult$OpenedStoreApp;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/growth/update/StoreOpenResult$OpenedWeb : net/plumt/growth/update/StoreOpenResult {
+	public static final field INSTANCE Lnet/plumt/growth/update/StoreOpenResult$OpenedWeb;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class net/plumt/growth/update/UpdateAction {
 }
 
 public final class net/plumt/growth/update/UpdateAction$BlockUntilCheckSucceeds : net/plumt/growth/update/UpdateAction {
 	public fun <init> (Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;)V
-	public final fun component1 ()Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
-	public final fun copy (Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;)Lnet/plumt/growth/update/UpdateAction$BlockUntilCheckSucceeds;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/UpdateAction$BlockUntilCheckSucceeds;Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;ILjava/lang/Object;)Lnet/plumt/growth/update/UpdateAction$BlockUntilCheckSucceeds;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFailure ()Lnet/plumt/growth/update/ForceUpdateDecision$CheckFailed;
 	public fun hashCode ()I
@@ -386,9 +555,6 @@ public final class net/plumt/growth/update/UpdateAction$BlockUntilCheckSucceeds 
 
 public final class net/plumt/growth/update/UpdateAction$BlockUntilStoreUpdate : net/plumt/growth/update/UpdateAction {
 	public fun <init> (Lnet/plumt/growth/update/ForceUpdateDecision$Required;)V
-	public final fun component1 ()Lnet/plumt/growth/update/ForceUpdateDecision$Required;
-	public final fun copy (Lnet/plumt/growth/update/ForceUpdateDecision$Required;)Lnet/plumt/growth/update/UpdateAction$BlockUntilStoreUpdate;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/UpdateAction$BlockUntilStoreUpdate;Lnet/plumt/growth/update/ForceUpdateDecision$Required;ILjava/lang/Object;)Lnet/plumt/growth/update/UpdateAction$BlockUntilStoreUpdate;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getRequired ()Lnet/plumt/growth/update/ForceUpdateDecision$Required;
 	public fun hashCode ()I
@@ -418,30 +584,23 @@ public final class net/plumt/growth/update/UpdateAction$ResumePlayImmediate : ne
 
 public final class net/plumt/growth/update/UpdateAction$StartPlay : net/plumt/growth/update/UpdateAction {
 	public fun <init> (Lnet/plumt/growth/update/PlayUpdateType;)V
-	public final fun component1 ()Lnet/plumt/growth/update/PlayUpdateType;
-	public final fun copy (Lnet/plumt/growth/update/PlayUpdateType;)Lnet/plumt/growth/update/UpdateAction$StartPlay;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/UpdateAction$StartPlay;Lnet/plumt/growth/update/PlayUpdateType;ILjava/lang/Object;)Lnet/plumt/growth/update/UpdateAction$StartPlay;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getType ()Lnet/plumt/growth/update/PlayUpdateType;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class net/plumt/growth/update/UpdateActionResolver {
-	public static final field INSTANCE Lnet/plumt/growth/update/UpdateActionResolver;
-	public static final fun resolve (Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;)Lnet/plumt/growth/update/UpdateAction;
-	public static final fun resolve (Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;Lnet/plumt/growth/update/PlayUpdateStrategy;)Lnet/plumt/growth/update/UpdateAction;
-	public static final fun resolve (Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/CheckFailurePolicy;)Lnet/plumt/growth/update/UpdateAction;
-	public static synthetic fun resolve$default (Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;Lnet/plumt/growth/update/PlayUpdateStrategy;Lnet/plumt/growth/update/CheckFailurePolicy;ILjava/lang/Object;)Lnet/plumt/growth/update/UpdateAction;
+public abstract interface class net/plumt/growth/update/UpdateCallHandle {
+	public abstract fun cancel ()V
+	public abstract fun isActive ()Z
+}
+
+public abstract interface class net/plumt/growth/update/UpdateCallback {
+	public abstract fun onResult (Ljava/lang/Object;)V
 }
 
 public final class net/plumt/growth/update/UpdateCheckResult {
 	public fun <init> (Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;Lnet/plumt/growth/update/UpdateAction;)V
-	public final fun component1 ()Lnet/plumt/growth/update/ForceUpdateDecision;
-	public final fun component2 ()Lnet/plumt/growth/update/PlayUpdateAvailability;
-	public final fun component3 ()Lnet/plumt/growth/update/UpdateAction;
-	public final fun copy (Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;Lnet/plumt/growth/update/UpdateAction;)Lnet/plumt/growth/update/UpdateCheckResult;
-	public static synthetic fun copy$default (Lnet/plumt/growth/update/UpdateCheckResult;Lnet/plumt/growth/update/ForceUpdateDecision;Lnet/plumt/growth/update/PlayUpdateAvailability;Lnet/plumt/growth/update/UpdateAction;ILjava/lang/Object;)Lnet/plumt/growth/update/UpdateCheckResult;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAction ()Lnet/plumt/growth/update/UpdateAction;
 	public final fun getForce ()Lnet/plumt/growth/update/ForceUpdateDecision;

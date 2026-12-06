@@ -11,7 +11,7 @@ class ForceUpdateCheckerTest {
 
     private val installed = InstalledVersion("1.0.0", 10)
 
-    private fun checker(source: MinimumVersionSource) = ForceUpdateChecker.create(source, installed)
+    private fun checker(source: MinimumVersionSource) = forceChecker(source, installed)
 
     @Test
     fun `출처의 요구를 설치 버전에 적용한다`() = runBlocking {
@@ -23,12 +23,12 @@ class ForceUpdateCheckerTest {
     @Test
     fun `한 자리 버전 이름도 메이저가 오르면 강제 업데이트다`() = runBlocking {
         val one = InstalledVersion("1", 1)
-        val required = ForceUpdateChecker.create({ VersionRequirement(minimumVersionName = "2") }, one).check()
+        val required = forceChecker({ VersionRequirement(minimumVersionName = "2") }, one).check()
         assertEquals(ForceUpdateDecision.Required(one, "2", null), required)
-        assertEquals(ForceUpdateDecision.UpToDate, ForceUpdateChecker.create({ VersionRequirement(minimumVersionName = "1") }, one).check())
+        assertEquals(ForceUpdateDecision.UpToDate, forceChecker({ VersionRequirement(minimumVersionName = "1") }, one).check())
         assertEquals(
             ForceUpdateDecision.Recommended(one, "2", null),
-            ForceUpdateChecker.create({ VersionRequirement(recommendedVersionName = "2") }, one).check(),
+            forceChecker({ VersionRequirement(recommendedVersionName = "2") }, one).check(),
         )
     }
 
@@ -37,7 +37,7 @@ class ForceUpdateCheckerTest {
         val boom = java.io.IOException("네트워크")
         val result = checker { throw boom }.check() as ForceUpdateDecision.CheckFailed
         assertEquals(boom, result.cause.cause)
-        assertEquals(CheckFailureReason.SOURCE_UNAVAILABLE, result.reason)
+        assertEquals(CheckFailureReason.SourceUnavailable, result.reason)
     }
 
     @Test
@@ -46,7 +46,7 @@ class ForceUpdateCheckerTest {
         assertTrue(result is ForceUpdateDecision.CheckFailed)
         result as ForceUpdateDecision.CheckFailed
         assertTrue(result.cause.cause is IllegalArgumentException)
-        assertEquals("설정 오류는 네트워크 실패와 구분된다", CheckFailureReason.INVALID_REQUIREMENT, result.reason)
+        assertEquals("설정 오류는 네트워크 실패와 구분된다", CheckFailureReason.InvalidRequirement, result.reason)
         assertTrue(result.cause.message!!.contains("not-a-version"))
     }
 
@@ -55,7 +55,7 @@ class ForceUpdateCheckerTest {
         listOf("dev", "v1.2", "2026.11.03.1.2", "").forEach { name ->
             if (name.isEmpty()) return@forEach // InstalledVersion 자체가 거부한다
             val e = assertThrows(IllegalArgumentException::class.java) {
-                ForceUpdateChecker.create({ VersionRequirement(minimumVersionName = "1.0") }, InstalledVersion(name, 1))
+                forceChecker({ VersionRequirement(minimumVersionName = "1.0") }, InstalledVersion(name, 1))
             }
             assertTrue(e.message!!, e.message!!.contains(name))
         }
@@ -64,9 +64,9 @@ class ForceUpdateCheckerTest {
     @Test
     fun `H3 교체한 해석 규칙을 쓴다`() = runBlocking {
         val dateParser = VersionNameParser { SemanticVersion.parse(it.replace("-", ".")) }
-        val c = ForceUpdateChecker.create({ VersionRequirement(minimumVersionName = "2026.11.3") }, InstalledVersion("2026-11-02", 1), dateParser)
+        val c = forceChecker({ VersionRequirement(minimumVersionName = "2026.11.3") }, InstalledVersion("2026-11-02", 1), dateParser)
         assertTrue(c.check() is ForceUpdateDecision.Required)
-        val strict = ForceUpdateChecker.create({ VersionRequirement(minimumVersionName = "1.4.0") }, InstalledVersion("1.4.0-prod", 1), VersionNameParser.STRICT)
+        val strict = forceChecker({ VersionRequirement(minimumVersionName = "1.4.0") }, InstalledVersion("1.4.0-prod", 1), VersionNameParser.STRICT)
         assertTrue("STRICT 는 접미사를 사전 릴리스로 본다", strict.check() is ForceUpdateDecision.Required)
     }
 
@@ -74,8 +74,8 @@ class ForceUpdateCheckerTest {
     fun `생성 뒤 규칙이 다르게 답하면 INVALID_INSTALLED_VERSION`() = runBlocking {
         var calls = 0
         val flaky = VersionNameParser { if (calls++ == 0) SemanticVersion.parse("1.0") else throw IllegalArgumentException("두 번째는 실패") }
-        val result = ForceUpdateChecker.create({ VersionRequirement(minimumVersionName = "1.0") }, installed, flaky).check()
-        assertEquals(CheckFailureReason.INVALID_INSTALLED_VERSION, (result as ForceUpdateDecision.CheckFailed).reason)
+        val result = forceChecker({ VersionRequirement(minimumVersionName = "1.0") }, installed, flaky).check()
+        assertEquals(CheckFailureReason.InvalidInstalledVersion, (result as ForceUpdateDecision.CheckFailed).reason)
         assertTrue(result.cause.cause is IllegalArgumentException)
     }
 

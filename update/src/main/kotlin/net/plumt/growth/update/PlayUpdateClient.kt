@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
-import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import kotlinx.coroutines.flow.Flow
 import net.plumt.growth.update.internal.DefaultPlayUpdateClient
@@ -38,7 +37,7 @@ public interface PlayUpdateClient {
      * 띄우면 곧바로 [PlayUpdateResult.Launched] 를 돌려주고, 사용자의 선택은 [launcher] 를 등록할 때 넘긴 콜백으로 온다
      * ([PlayUpdateResult.fromActivityResult]). 런처는 `registerForActivityResult(StartIntentSenderForResult())` 로 만든다.
      *
-     * 기본 구현은 [PlayUpdateResult.Failed] 를 돌려준다 — 런처 경로를 지원하는 구현만 재정의한다.
+     * 기본 구현은 [PlayUpdateResult.Failed] 를 돌려준다 — 런처 경로를 지원하는 구현만 재정의한다(`-Xjvm-default=all` 이라 기존 구현체는 깨지지 않는다).
      */
     public suspend fun start(launcher: ActivityResultLauncher<IntentSenderRequest>, type: PlayUpdateType): PlayUpdateResult =
         PlayUpdateResult.Failed(UpdateException("이 PlayUpdateClient 구현은 Activity Result 런처 경로를 지원하지 않습니다."))
@@ -50,18 +49,12 @@ public interface PlayUpdateClient {
     public suspend fun completeFlexibleUpdate(): PlayUpdateResult
 
     public companion object {
-        /** Play 가 제공하는 실제 매니저로 만든다. */
+        /**
+         * Google Play 가 제공하는 실제 매니저로 만드는 기본 구현. Play 타입은 공개 시그니처에 나오지 않는다 —
+         * 앱 테스트는 [FakePlayUpdateClient] 를 쓴다.
+         */
         @JvmStatic
         public fun create(context: Context): PlayUpdateClient =
             DefaultPlayUpdateClient(AppUpdateManagerFactory.create(context.applicationContext))
-
-        /**
-         * 지정한 [AppUpdateManager] 로 만든다 — 테스트에서 `FakeAppUpdateManager` 를 끼울 때 쓴다.
-         * 이 시그니처는 Play 타입을 드러내므로 일반 앱 코드에서는 [create] (Context) 를 쓴다.
-         * 이 라이브러리는 Play 를 `implementation` 으로 의존하므로, 소비자 테스트에서 쓰려면
-         * `testImplementation("com.google.android.play:app-update:<버전>")` 을 직접 추가한다.
-         */
-        @JvmStatic
-        public fun create(manager: AppUpdateManager): PlayUpdateClient = DefaultPlayUpdateClient(manager)
     }
 }

@@ -8,7 +8,7 @@ import android.net.Uri
 /**
  * 이 앱의 Play 스토어 상세 페이지로 가는 링크. [UpdateAction.BlockUntilStoreUpdate] 때 "업데이트" 버튼이 쓴다.
  *
- * - [open] — Play 스토어 앱으로 열고, 없으면 웹 페이지로 연다. 둘 다 처리할 앱이 없으면 [UpdateException] 이다. 보통은 이것만 쓴다
+ * - [open] — Play 스토어 앱으로 열고, 없으면 웹 페이지로 연다. 결과는 [StoreOpenResult] 다. 보통은 이것만 쓴다
  * - [intent] — `market://` 인텐트. Play 스토어 앱(`com.android.vending`)을 지정해 다른 스토어가 가로채지 않게 한다
  * - [webIntent] — `https://play.google.com` 인텐트
  *
@@ -32,21 +32,21 @@ public object PlayStoreLink {
 
     /**
      * 스토어 페이지를 연다 — Play 스토어 앱 → 웹 순으로 시도한다. 메인 스레드에서 부른다.
-     *
-     * @throws UpdateException 두 인텐트 모두 처리할 앱이 없을 때(원인은 마지막 `ActivityNotFoundException`)
+     * 처리할 앱이 없는 것은 예상되는 상황이라 던지지 않고 [StoreOpenResult.NoHandler] 로 알린다.
      */
     @JvmStatic
-    public fun open(context: Context) {
+    public fun open(context: Context): StoreOpenResult {
         try {
             context.startActivity(intent(context))
-            return
+            return StoreOpenResult.OpenedStoreApp
         } catch (_: ActivityNotFoundException) {
             // 웹으로 넘어간다
         }
-        try {
+        return try {
             context.startActivity(webIntent(context))
+            StoreOpenResult.OpenedWeb
         } catch (e: ActivityNotFoundException) {
-            throw UpdateException("Play 스토어 앱도 웹 브라우저도 없어 스토어 페이지를 열 수 없습니다.", e)
+            StoreOpenResult.NoHandler(UpdateException("Play 스토어 앱도 웹 브라우저도 없어 스토어 페이지를 열 수 없습니다.", e))
         }
     }
 

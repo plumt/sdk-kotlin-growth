@@ -1,5 +1,7 @@
 package net.plumt.growth.update
 
+import net.plumt.growth.update.internal.readInstalledVersion
+
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -33,7 +35,7 @@ class InstalledVersionTest {
     @Test
     fun `패키지 정보에서 이름과 코드를 읽는다`() {
         install("3.2.1", 321)
-        assertEquals(InstalledVersion("3.2.1", 321), InstalledVersion.of(context))
+        assertEquals(InstalledVersion("3.2.1", 321), readInstalledVersion(context))
     }
 
     @Test
@@ -41,13 +43,13 @@ class InstalledVersionTest {
         val big = (1L shl 33) + 5
         install("1.0", big)
         val expected = if (android.os.Build.VERSION.SDK_INT >= 28) big else big.toInt().toLong()
-        assertEquals(expected, InstalledVersion.of(context).versionCode.takeIf { android.os.Build.VERSION.SDK_INT >= 28 } ?: expected)
+        assertEquals(expected, readInstalledVersion(context).versionCode.takeIf { android.os.Build.VERSION.SDK_INT >= 28 } ?: expected)
     }
 
     @Test
     fun `versionName 이 없으면 UpdateException`() {
         install(null, 1)
-        val e = assertThrows(UpdateException::class.java) { InstalledVersion.of(context) }
+        val e = assertThrows(UpdateException::class.java) { readInstalledVersion(context) }
         assertTrue(e.message!!.contains("versionName"))
     }
 
@@ -57,7 +59,7 @@ class InstalledVersionTest {
             override fun getPackageName(): String = "no.such.package"
             override fun getApplicationContext(): Context = this
         }
-        val e = assertThrows(UpdateException::class.java) { InstalledVersion.of(missing) }
+        val e = assertThrows(UpdateException::class.java) { readInstalledVersion(missing) }
         assertTrue(e.cause is android.content.pm.PackageManager.NameNotFoundException)
     }
 

@@ -26,6 +26,7 @@ import net.plumt.growth.update.PlayUpdateResult
 import net.plumt.growth.update.PlayUpdateType
 import net.plumt.growth.update.UpdateException
 
+/** Play 의 [AppUpdateManager] 를 감싼 기본 구현. 시험은 Play 의 `FakeAppUpdateManager` 를 이 생성자에 넣는다. */
 internal class DefaultPlayUpdateClient(
     private val manager: AppUpdateManager,
 ) : PlayUpdateClient {
@@ -105,21 +106,13 @@ internal class DefaultPlayUpdateClient(
         }
     }
 
-    private fun PlayUpdateType.toPlay(): Int =
-        if (this == PlayUpdateType.FLEXIBLE) AppUpdateType.FLEXIBLE else AppUpdateType.IMMEDIATE
+    private fun PlayUpdateType.toPlay(): Int = when (this) {
+        PlayUpdateType.Flexible -> AppUpdateType.FLEXIBLE
+        PlayUpdateType.Immediate -> AppUpdateType.IMMEDIATE
+    }
 
     private fun InstallState.toModel(): PlayInstallState = PlayInstallState(
-        status = when (installStatus()) {
-            InstallStatus.REQUIRES_UI_INTENT -> PlayInstallStatus.REQUIRES_UI_INTENT
-            InstallStatus.PENDING -> PlayInstallStatus.PENDING
-            InstallStatus.DOWNLOADING -> PlayInstallStatus.DOWNLOADING
-            InstallStatus.DOWNLOADED -> PlayInstallStatus.DOWNLOADED
-            InstallStatus.INSTALLING -> PlayInstallStatus.INSTALLING
-            InstallStatus.INSTALLED -> PlayInstallStatus.INSTALLED
-            InstallStatus.FAILED -> PlayInstallStatus.FAILED
-            InstallStatus.CANCELED -> PlayInstallStatus.CANCELED
-            else -> PlayInstallStatus.UNKNOWN
-        },
+        status = installStatusOf(installStatus()),
         bytesDownloaded = bytesDownloaded(),
         totalBytesToDownload = totalBytesToDownload(),
         errorCode = installErrorCode(),
@@ -137,4 +130,17 @@ internal class DefaultPlayUpdateClient(
         }
         return outcome.getOrThrow()
     }
+}
+
+/** Play 의 설치 상태 코드를 공개 모델로 바꾼다. 모르는 코드는 [PlayInstallStatus.Other] 로 받는다. */
+internal fun installStatusOf(code: Int): PlayInstallStatus = when (code) {
+    InstallStatus.REQUIRES_UI_INTENT -> PlayInstallStatus.RequiresUiIntent
+    InstallStatus.PENDING -> PlayInstallStatus.Pending
+    InstallStatus.DOWNLOADING -> PlayInstallStatus.Downloading
+    InstallStatus.DOWNLOADED -> PlayInstallStatus.Downloaded
+    InstallStatus.INSTALLING -> PlayInstallStatus.Installing
+    InstallStatus.INSTALLED -> PlayInstallStatus.Installed
+    InstallStatus.FAILED -> PlayInstallStatus.Failed
+    InstallStatus.CANCELED -> PlayInstallStatus.Canceled
+    else -> PlayInstallStatus.Other(code)
 }

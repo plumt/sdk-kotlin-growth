@@ -1,5 +1,7 @@
 package net.plumt.growth.update
 
+import net.plumt.growth.update.internal.DefaultPlayUpdateClient
+
 import android.app.Activity
 import android.app.Application
 import android.os.Looper
@@ -38,7 +40,7 @@ class PlayUpdateClientTest {
     private val context: Application = ApplicationProvider.getApplicationContext()
     private val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     private val fake = FakeAppUpdateManager(context)
-    private val client = PlayUpdateClient.create(fake)
+    private val client = DefaultPlayUpdateClient(fake)
 
     @Test
     fun `새 버전이 없으면 NotAvailable`() {
@@ -62,7 +64,7 @@ class PlayUpdateClientTest {
         fake.setUpdateAvailable(42, AppUpdateType.IMMEDIATE)
         val a = runWithLooper { client.availability() } as PlayUpdateAvailability.Available
         assertTrue(!a.flexibleAllowed && a.immediateAllowed)
-        assertTrue(a.allows(PlayUpdateType.IMMEDIATE) && !a.allows(PlayUpdateType.FLEXIBLE))
+        assertTrue(a.allows(PlayUpdateType.Immediate) && !a.allows(PlayUpdateType.Flexible))
     }
 
     @Test
@@ -76,7 +78,7 @@ class PlayUpdateClientTest {
     @Test
     fun `유연 업데이트 전체 흐름 - 수락 내려받기 완료 설치`() {
         fake.setUpdateAvailable(5)
-        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.FLEXIBLE) })
+        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.Flexible) })
         assertTrue(fake.isConfirmationDialogVisible)
         fake.userAcceptsUpdate()
 
@@ -93,61 +95,61 @@ class PlayUpdateClientTest {
     @Test
     fun `사용자가 취소하면 Canceled`() {
         fake.setUpdateAvailable(5)
-        val canceling = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val canceling = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun startUpdateFlow(info: AppUpdateInfo, activity: Activity, options: AppUpdateOptions) =
                 Tasks.forResult(Activity.RESULT_CANCELED)
         })
-        assertEquals(PlayUpdateResult.Canceled, runWithLooper { canceling.start(activity, PlayUpdateType.FLEXIBLE) })
-        assertEquals(PlayUpdateResult.Canceled, runWithLooper { canceling.start(activity, PlayUpdateType.IMMEDIATE) })
+        assertEquals(PlayUpdateResult.Canceled, runWithLooper { canceling.start(activity, PlayUpdateType.Flexible) })
+        assertEquals(PlayUpdateResult.Canceled, runWithLooper { canceling.start(activity, PlayUpdateType.Immediate) })
     }
 
     @Test
     fun `즉시 업데이트를 시작하면 Accepted 이고 즉시 흐름 화면이 뜬다`() {
         fake.setUpdateAvailable(5, AppUpdateType.IMMEDIATE)
-        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.IMMEDIATE) })
+        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.Immediate) })
         assertTrue(fake.isImmediateFlowVisible)
     }
 
     @Test
     fun `유연 업데이트를 시작하면 확인 창이 뜬다`() {
         fake.setUpdateAvailable(5)
-        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.FLEXIBLE) })
+        assertEquals(PlayUpdateResult.Accepted, runWithLooper { client.start(activity, PlayUpdateType.Flexible) })
         assertTrue(fake.isConfirmationDialogVisible)
     }
 
     @Test
     fun `허용되지 않는 방식을 시작하면 Failed 이고 메시지에 방식이 있다`() {
         fake.setUpdateAvailable(5, AppUpdateType.FLEXIBLE)
-        val r = runWithLooper { client.start(activity, PlayUpdateType.IMMEDIATE) } as PlayUpdateResult.Failed
-        assertTrue(r.cause.message!!.contains("IMMEDIATE"))
+        val r = runWithLooper { client.start(activity, PlayUpdateType.Immediate) } as PlayUpdateResult.Failed
+        assertTrue(r.cause.message!!.contains("Immediate"))
     }
 
     @Test
     fun `새 버전이 없을 때 시작하면 Failed`() {
         fake.setUpdateNotAvailable()
-        assertTrue(runWithLooper { client.start(activity, PlayUpdateType.FLEXIBLE) } is PlayUpdateResult.Failed)
+        assertTrue(runWithLooper { client.start(activity, PlayUpdateType.Flexible) } is PlayUpdateResult.Failed)
     }
 
     @Test
     fun `Play 가 정보를 주지 못하면 Failed 에 원인이 보존된다`() {
         val boom = java.io.IOException("Play 없음")
-        val broken = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val broken = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun getAppUpdateInfo() = Tasks.forException<AppUpdateInfo>(boom)
         })
         val a = runWithLooper { broken.availability() } as PlayUpdateAvailability.Failed
         assertSame(boom, a.cause.cause)
-        val s = runWithLooper { broken.start(activity, PlayUpdateType.FLEXIBLE) } as PlayUpdateResult.Failed
+        val s = runWithLooper { broken.start(activity, PlayUpdateType.Flexible) } as PlayUpdateResult.Failed
         assertSame(boom, s.cause.cause)
     }
 
     @Test
     fun `흐름 시작이 코드 없이 실패하면 Failed`() {
         fake.setUpdateAvailable(5)
-        val bad = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val bad = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun startUpdateFlow(info: AppUpdateInfo, activity: Activity, options: AppUpdateOptions) =
                 Tasks.forResult(1) // ActivityResult.RESULT_IN_APP_UPDATE_FAILED
         })
-        val r = runWithLooper { bad.start(activity, PlayUpdateType.FLEXIBLE) } as PlayUpdateResult.Failed
+        val r = runWithLooper { bad.start(activity, PlayUpdateType.Flexible) } as PlayUpdateResult.Failed
         assertTrue(r.cause.message!!.contains("1"))
     }
 
@@ -155,18 +157,18 @@ class PlayUpdateClientTest {
     fun `흐름 Task 가 예외로 끝나면 Failed 에 원인이 보존된다`() {
         fake.setUpdateAvailable(5)
         val boom = IllegalStateException("흐름 오류")
-        val bad = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val bad = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun startUpdateFlow(info: AppUpdateInfo, activity: Activity, options: AppUpdateOptions) =
                 Tasks.forException<Int>(boom)
         })
-        val r = runWithLooper { bad.start(activity, PlayUpdateType.FLEXIBLE) } as PlayUpdateResult.Failed
+        val r = runWithLooper { bad.start(activity, PlayUpdateType.Flexible) } as PlayUpdateResult.Failed
         assertSame(boom, r.cause.cause)
     }
 
     @Test
     fun `설치 요청이 실패하면 Failed 에 원인이 보존된다`() {
         val boom = IllegalStateException("설치 오류")
-        val bad = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val bad = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun completeUpdate() = Tasks.forException<Void>(boom)
         })
         val r = runWithLooper { bad.completeFlexibleUpdate() } as PlayUpdateResult.Failed
@@ -175,7 +177,7 @@ class PlayUpdateClientTest {
 
     @Test
     fun `취소는 결과로 접지 않고 전파한다`() {
-        val never = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val never = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun getAppUpdateInfo() = com.google.android.gms.tasks.TaskCompletionSource<AppUpdateInfo>().task
         })
         runBlocking {
@@ -191,7 +193,7 @@ class PlayUpdateClientTest {
         fake.setUpdateAvailable(5)
         fake.setTotalBytesToDownload(200)
         val collected = mutableListOf<PlayInstallState>()
-        runWithLooper { client.start(activity, PlayUpdateType.FLEXIBLE) }
+        runWithLooper { client.start(activity, PlayUpdateType.Flexible) }
         runBlocking {
             val job = launch(start = CoroutineStart.UNDISPATCHED) { client.installStates().toList(collected) }
             yield() // 생산자 코루틴이 리스너를 등록할 때까지
@@ -205,15 +207,15 @@ class PlayUpdateClientTest {
             job.cancelAndJoin()
         }
         val statuses = collected.map { it.status }
-        assertEquals(listOf(PlayInstallStatus.PENDING, PlayInstallStatus.DOWNLOADING, PlayInstallStatus.DOWNLOADED), statuses)
-        assertEquals(PlayInstallStatus.DOWNLOADED, statuses.last())
+        assertEquals(listOf(PlayInstallStatus.Pending, PlayInstallStatus.Downloading, PlayInstallStatus.Downloaded), statuses)
+        assertEquals(PlayInstallStatus.Downloaded, statuses.last())
     }
 
     @Test
     fun `Flow 수집을 끝내면 리스너를 해제해 이후 상태를 받지 않는다`() {
         fake.setUpdateAvailable(5)
         val collected = mutableListOf<PlayInstallState>()
-        runWithLooper { client.start(activity, PlayUpdateType.FLEXIBLE) }
+        runWithLooper { client.start(activity, PlayUpdateType.Flexible) }
         runBlocking {
             val job = launch(start = CoroutineStart.UNDISPATCHED) { client.installStates().toList(collected) }
             yield() // 생산자 코루틴이 리스너를 등록할 때까지
@@ -229,7 +231,7 @@ class PlayUpdateClientTest {
     fun `내려받기 실패는 FAILED 와 오류 코드를 전달한다`() {
         fake.setUpdateAvailable(5)
         val collected = mutableListOf<PlayInstallState>()
-        runWithLooper { client.start(activity, PlayUpdateType.FLEXIBLE) }
+        runWithLooper { client.start(activity, PlayUpdateType.Flexible) }
         runBlocking {
             val job = launch(start = CoroutineStart.UNDISPATCHED) { client.installStates().toList(collected) }
             yield() // 생산자 코루틴이 리스너를 등록할 때까지
@@ -242,16 +244,16 @@ class PlayUpdateClientTest {
             job.cancelAndJoin()
         }
         val last = collected.last()
-        assertEquals(PlayInstallStatus.FAILED, last.status)
+        assertEquals(PlayInstallStatus.Failed, last.status)
         assertEquals(com.google.android.play.core.install.model.InstallErrorCode.ERROR_INSTALL_NOT_ALLOWED, last.errorCode)
     }
 
     @Test
     fun `진행률은 전체 크기를 알 때만 계산하고 0 에서 1 사이로 자른다`() {
-        assertEquals(0.25f, PlayInstallState(PlayInstallStatus.DOWNLOADING, 50, 200).progress)
-        assertNull(PlayInstallState(PlayInstallStatus.PENDING).progress)
-        assertEquals(1f, PlayInstallState(PlayInstallStatus.DOWNLOADING, 300, 200).progress)
-        assertEquals(0f, PlayInstallState(PlayInstallStatus.DOWNLOADING, 0, 200).progress)
+        assertEquals(0.25f, PlayInstallState(PlayInstallStatus.Downloading, 50, 200).progress)
+        assertNull(PlayInstallState(PlayInstallStatus.Pending).progress)
+        assertEquals(1f, PlayInstallState(PlayInstallStatus.Downloading, 300, 200).progress)
+        assertEquals(0f, PlayInstallState(PlayInstallStatus.Downloading, 0, 200).progress)
     }
 
     private fun info(availability: Int, install: Int = 0, priority: Int = 2, staleness: Int? = 4): AppUpdateInfo {
@@ -261,7 +263,7 @@ class PlayUpdateClientTest {
     }
 
     private fun availabilityOf(info: AppUpdateInfo): PlayUpdateAvailability {
-        val c = PlayUpdateClient.create(object : AppUpdateManager by fake {
+        val c = DefaultPlayUpdateClient(object : AppUpdateManager by fake {
             override fun getAppUpdateInfo() = Tasks.forResult(info)
         })
         return runWithLooper { c.availability() }

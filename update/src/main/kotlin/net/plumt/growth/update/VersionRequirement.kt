@@ -51,7 +51,7 @@ public class VersionRequirement @JvmOverloads constructor(
     public fun evaluate(installed: InstalledVersion, parser: VersionNameParser = VersionNameParser.NUMERIC_PREFIX): ForceUpdateDecision {
         val installedName = if (minimumName != null || recommendedName != null) parser.parse(installed.versionName) else null
         if (isBelow(installedName, installed.versionCode, minimumName, minimumVersionCode)) {
-            return ForceUpdateDecision.Required(installed, minimumVersionName, minimumVersionCode)
+            return ForceUpdateDecision.Required(installed, minimumVersionName, minimumVersionCode, recommendedVersionName, recommendedVersionCode)
         }
         if (isBelow(installedName, installed.versionCode, recommendedName, recommendedVersionCode)) {
             return ForceUpdateDecision.Recommended(installed, recommendedVersionName, recommendedVersionCode)
@@ -91,35 +91,29 @@ public class VersionRequirement @JvmOverloads constructor(
     }
 }
 
-/** 설치된 앱의 버전. */
-public data class InstalledVersion(
-    val versionName: String,
-    val versionCode: Long,
+/**
+ * 설치된 앱의 버전. 값 클래스가 아니라 일반 클래스이므로 필드가 늘어도 호환이 유지된다.
+ *
+ * 기본 설정에서는 SDK 가 패키지 정보에서 직접 읽으므로 앱이 만들 필요가 없다. 시험이나 다른 출처의 버전을 쓸 때
+ * [ForceUpdateConfig.Builder.installed]·[AppUpdaterConfig.Builder.installed] 로 넘긴다.
+ *
+ * @property versionName 버전 이름(`versionName`)
+ * @property versionCode 버전 코드(`longVersionCode`)
+ * @throws IllegalArgumentException 이름이 비었거나 코드가 음수일 때
+ */
+public class InstalledVersion(
+    public val versionName: String,
+    public val versionCode: Long,
 ) {
     init {
         require(versionName.isNotBlank()) { "versionName 은 비어 있을 수 없습니다." }
         require(versionCode >= 0) { "versionCode 는 0 이상이어야 합니다. 받은 값: $versionCode" }
     }
 
-    public companion object {
-        /**
-         * 이 앱의 패키지 정보에서 읽는다.
-         *
-         * @throws UpdateException 패키지 정보를 얻지 못하거나 `versionName` 이 없을 때
-         */
-        @JvmStatic
-        public fun of(context: android.content.Context): InstalledVersion = try {
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            val name = info.versionName ?: throw UpdateException("설치된 패키지에 versionName 이 없습니다.")
-            val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else {
-                @Suppress("DEPRECATION")
-                info.versionCode.toLong()
-            }
-            InstalledVersion(name, code)
-        } catch (e: UpdateException) {
-            throw e
-        } catch (e: Exception) {
-            throw UpdateException("설치된 앱의 버전을 읽지 못했습니다.", e)
-        }
-    }
+    override fun equals(other: Any?): Boolean =
+        other is InstalledVersion && versionName == other.versionName && versionCode == other.versionCode
+
+    override fun hashCode(): Int = 31 * versionName.hashCode() + versionCode.hashCode()
+
+    override fun toString(): String = "InstalledVersion(versionName=$versionName, versionCode=$versionCode)"
 }

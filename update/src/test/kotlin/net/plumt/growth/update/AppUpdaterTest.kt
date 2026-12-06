@@ -1,5 +1,8 @@
 package net.plumt.growth.update
 
+import net.plumt.growth.update.internal.DefaultPlayUpdateStrategy
+import net.plumt.growth.update.internal.DefaultPlayUpdateClient
+
 import android.app.Activity
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
@@ -31,10 +34,10 @@ class AppUpdaterTest {
     private val fake = FakeAppUpdateManager(context)
     private val installed = InstalledVersion("1.0.0", 10)
 
-    private fun updater(source: MinimumVersionSource?, strategy: PlayUpdateStrategy = DefaultPlayUpdateStrategy()) = AppUpdater.create(
+    private fun updater(source: MinimumVersionSource?, strategy: PlayUpdateStrategy = DefaultPlayUpdateStrategy()) = appUpdater(
         context = context,
         minimumVersionSource = source,
-        playClient = PlayUpdateClient.create(fake),
+        playClient = DefaultPlayUpdateClient(fake),
         strategy = strategy,
         installed = installed,
     )
@@ -50,7 +53,7 @@ class AppUpdaterTest {
         fake.setUpdatePriority(5)
         val result = runWithLooper { updater(null).check() }
         assertEquals(ForceUpdateDecision.UpToDate, result.force)
-        assertEquals(UpdateAction.StartPlay(PlayUpdateType.IMMEDIATE), result.action)
+        assertEquals(UpdateAction.StartPlay(PlayUpdateType.Immediate), result.action)
         assertTrue(result.play is PlayUpdateAvailability.Available)
     }
 
@@ -58,7 +61,7 @@ class AppUpdaterTest {
     fun `낮은 우선순위는 유연 업데이트`() {
         fake.setUpdateAvailable(11)
         fake.setUpdatePriority(1)
-        assertEquals(UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE), runWithLooper { updater(null).check() }.action)
+        assertEquals(UpdateAction.StartPlay(PlayUpdateType.Flexible), runWithLooper { updater(null).check() }.action)
     }
 
     @Test
@@ -78,7 +81,7 @@ class AppUpdaterTest {
         fake.setUpdateAvailable(11)
         val result = runWithLooper { updater(MinimumVersionSource { VersionRequirement(minimumVersionName = "1.1.0") }).check() }
         assertTrue(result.force is ForceUpdateDecision.Required)
-        assertEquals(UpdateAction.StartPlay(PlayUpdateType.IMMEDIATE), result.action)
+        assertEquals(UpdateAction.StartPlay(PlayUpdateType.Immediate), result.action)
     }
 
     @Test
@@ -93,13 +96,13 @@ class AppUpdaterTest {
         fake.setUpdateAvailable(11, AppUpdateType.FLEXIBLE)
         val result = runWithLooper { updater(MinimumVersionSource { throw java.io.IOException("오프라인") }).check() }
         assertTrue(result.force is ForceUpdateDecision.CheckFailed)
-        assertEquals(UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE), result.action)
+        assertEquals(UpdateAction.StartPlay(PlayUpdateType.Flexible), result.action)
     }
 
     @Test
     fun `start 는 StartPlay 를 실행한다`() {
         fake.setUpdateAvailable(11)
-        val r = accept { updater(null).start(activity, UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)) }
+        val r = accept { updater(null).start(activity, UpdateAction.StartPlay(PlayUpdateType.Flexible)) }
         assertEquals(PlayUpdateResult.Accepted, r)
     }
 
@@ -113,7 +116,7 @@ class AppUpdaterTest {
     @Test
     fun `start 는 InstallDownloaded 로 설치를 요청한다`() {
         fake.setUpdateAvailable(11)
-        accept { updater(null).start(activity, UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)) }
+        accept { updater(null).start(activity, UpdateAction.StartPlay(PlayUpdateType.Flexible)) }
         fake.downloadStarts()
         fake.downloadCompletes()
         assertEquals(PlayUpdateResult.Accepted, runWithLooper { updater(null).start(activity, UpdateAction.InstallDownloaded) })
@@ -135,7 +138,7 @@ class AppUpdaterTest {
     fun `installStates 는 Play 클라이언트의 Flow 를 그대로 노출한다`() {
         fake.setUpdateAvailable(11)
         val collected = mutableListOf<PlayInstallState>()
-        runWithLooper { updater(null).start(activity, UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)) }
+        runWithLooper { updater(null).start(activity, UpdateAction.StartPlay(PlayUpdateType.Flexible)) }
         runBlocking {
             val job = launch(start = CoroutineStart.UNDISPATCHED) { updater(null).installStates().toList(collected) }
             yield()
@@ -145,7 +148,7 @@ class AppUpdaterTest {
             yield(); yield()
             job.cancelAndJoin()
         }
-        assertEquals(PlayInstallStatus.PENDING, collected.first().status)
+        assertEquals(PlayInstallStatus.Pending, collected.first().status)
     }
 
     @Test

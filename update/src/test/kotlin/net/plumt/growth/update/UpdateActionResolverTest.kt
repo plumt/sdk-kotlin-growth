@@ -1,5 +1,7 @@
 package net.plumt.growth.update
 
+import net.plumt.growth.update.internal.UpdateActionResolver
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -10,7 +12,7 @@ class UpdateActionResolverTest {
     private val required = ForceUpdateDecision.Required(installed, "2.0.0", null)
     private val recommended = ForceUpdateDecision.Recommended(installed, "1.5.0", null)
     private val upToDate = ForceUpdateDecision.UpToDate
-    private val failed = ForceUpdateDecision.CheckFailed(UpdateException("실패"), CheckFailureReason.SOURCE_UNAVAILABLE)
+    private val failed = ForceUpdateDecision.CheckFailed(UpdateException("실패"), CheckFailureReason.SourceUnavailable)
 
     private fun available(
         priority: Int = 0,
@@ -23,8 +25,8 @@ class UpdateActionResolverTest {
         UpdateActionResolver.resolve(force, play)
 
     private val playFailed = PlayUpdateAvailability.Failed(UpdateException("Play 없음"))
-    private val flexible = UpdateAction.StartPlay(PlayUpdateType.FLEXIBLE)
-    private val immediate = UpdateAction.StartPlay(PlayUpdateType.IMMEDIATE)
+    private val flexible = UpdateAction.StartPlay(PlayUpdateType.Flexible)
+    private val immediate = UpdateAction.StartPlay(PlayUpdateType.Immediate)
 
     @Test
     fun `즉시 업데이트 진행 중이면 어떤 판정이든 이어간다`() {

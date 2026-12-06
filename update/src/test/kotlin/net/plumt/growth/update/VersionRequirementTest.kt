@@ -64,7 +64,7 @@ class VersionRequirementTest {
     @Test
     fun `최소와 권장이 모두 모자라면 Required 가 이긴다`() {
         val result = VersionRequirement(minimumVersionName = "2.0.0", recommendedVersionName = "3.0.0").evaluate(installed)
-        assertEquals(ForceUpdateDecision.Required(installed, "2.0.0", null), result)
+        assertEquals(ForceUpdateDecision.Required(installed, "2.0.0", null, "3.0.0", null), result)
     }
 
     @Test
@@ -120,7 +120,7 @@ class VersionRequirementTest {
         val r = VersionRequirement(minimumVersionName = " 2.0.0 ", recommendedVersionName = "\t3.0\n")
         assertEquals("2.0.0", r.minimumVersionName)
         assertEquals("3.0", r.recommendedVersionName)
-        assertEquals(ForceUpdateDecision.Required(installed, "2.0.0", null), r.evaluate(installed))
+        assertEquals(ForceUpdateDecision.Required(installed, "2.0.0", null, "3.0", null), r.evaluate(installed))
     }
 
     @Test
