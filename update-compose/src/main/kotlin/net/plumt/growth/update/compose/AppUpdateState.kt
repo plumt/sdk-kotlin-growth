@@ -49,6 +49,7 @@ public class AppUpdateState internal constructor(
     internal var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
 
     private var job: Job? = null
+    private var generation = 0
     private var dismissed: UpdateCheckResult? by mutableStateOf(null)
 
     /** 마지막 확인 결과. 첫 확인이 끝나기 전에는 `null`. */
@@ -138,8 +139,6 @@ public class AppUpdateState internal constructor(
             }
         }
     }
-
-    private var generation = 0
 }
 
 /**
